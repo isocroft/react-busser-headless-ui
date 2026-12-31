@@ -1,6 +1,6 @@
-import React, { FC } from "react";
+import React, { FC } from 'react';
 
-const Form: FC<React.ComponentPropsWithRef<"form">> = ({
+const Form: FC<React.ComponentPropsWithRef<'form'>> = ({
   onSubmit,
   children,
   ...props

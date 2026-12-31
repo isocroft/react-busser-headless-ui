@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
-import InputBox from "../../subatoms/InputBox";
+import React, { useState, useRef } from 'react';
+import InputBox from '../../subatoms/InputBox';
 
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
-import { hasChildren, isSubChild } from "../../_shared/helpers";
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
+import { hasChildren, isSubChild } from '../../_shared/helpers';
 
-import type { FC, ComponentPropsWithRef } from "react";
-import type { InputBoxProps } from "../../subatoms/InputBox";
+import type { ComponentPropsWithRef } from 'react';
+import type { InputBoxProps } from '../../subatoms/InputBox';
 
 interface CompositionEvent<T = Element>
   extends React.SyntheticEvent<T, CompositionEvent> {
@@ -15,8 +15,8 @@ interface CompositionEvent<T = Element>
 type OTPEntryBoxProps = {
   name: string;
   masked?: boolean;
-  entryType?: "numeric" | "text";
-  inputMode?: "numeric" | "text" | "decimal" | "tel";
+  entryType?: 'numeric' | 'text';
+  inputMode?: 'numeric' | 'text' | 'decimal' | 'tel';
   placeholder?: string;
   slots?: number;
   required?: boolean;
@@ -38,12 +38,12 @@ type CustomElementTagProps<T extends React.ElementType> =
   };
 
 function ClonedFormInputElements({
-  as: Component = "div",
+  as: Component = 'div',
   children,
   count = 1,
-  keyPrefix = "cloned",
-  elementProps = { type: "text", placeholder: "", inputMode: "tel" },
-  defaultValues = "",
+  keyPrefix = 'cloned',
+  elementProps = { type: 'text', placeholder: '', inputMode: 'tel' },
+  defaultValues = '',
   className,
   onChange,
   onPaste,
@@ -56,29 +56,29 @@ function ClonedFormInputElements({
   keyPrefix?: string;
   defaultValues?: string;
   elementProps?: Pick<
-    ComponentPropsWithRef<"input">,
-    | "type"
-    | "inputMode"
-    | "maxLength"
-    | "minLength"
-    | "size"
-    | "tabIndex"
-    | "disabled"
-    | "placeholder"
+    ComponentPropsWithRef<'input'>,
+    | 'type'
+    | 'inputMode'
+    | 'maxLength'
+    | 'minLength'
+    | 'size'
+    | 'tabIndex'
+    | 'disabled'
+    | 'placeholder'
   >;
   className?: string;
-  onChange?: React.ComponentProps<"input">["onChange"];
-  onPaste?: React.ComponentProps<"input">["onPaste"];
-  onFocus?: React.ComponentProps<"input">["onFocus"];
-  onKeyDown?: React.ComponentProps<"input">["onKeyDown"];
-  onBeforeInput?: React.ComponentProps<"input">["onBeforeInput"];
-} & CustomElementTagProps<"nav" | "header" | "section" | "div"> &
-  Omit<React.ComponentProps<"div">, "align">) {
+  onChange?: React.ComponentProps<'input'>['onChange'];
+  onPaste?: React.ComponentProps<'input'>['onPaste'];
+  onFocus?: React.ComponentProps<'input'>['onFocus'];
+  onKeyDown?: React.ComponentProps<'input'>['onKeyDown'];
+  onBeforeInput?: React.ComponentProps<'input'>['onBeforeInput'];
+} & CustomElementTagProps<'nav' | 'header' | 'section' | 'div'> &
+  Omit<React.ComponentProps<'div'>, 'align'>) {
   const OTP_PLACEHOLDER_ARR =
-    typeof elementProps.placeholder === "string" &&
+    typeof elementProps.placeholder === 'string' &&
     elementProps.placeholder.length > 0
-      ? elementProps.placeholder.split("").slice(0, count)
-      : Array(count).fill("*");
+      ? elementProps.placeholder.split('').slice(0, count)
+      : Array(count).fill('*');
   const childrenArray = React.Children.toArray(children);
   const firstChild = childrenArray[0] as React.ReactElement<
     InputBoxProps,
@@ -86,15 +86,15 @@ function ClonedFormInputElements({
   >;
 
   if (
-    typeof keyPrefix !== "string" ||
+    typeof keyPrefix !== 'string' ||
     !firstChild ||
-    !isSubChild(firstChild, "CodeInput") ||
+    !isSubChild(firstChild, 'CodeInput') ||
     hasChildren(children, 0)
   ) {
     return null;
   }
 
-  const dValue = useRef<string>("").current;
+  const dValue = useRef<string>('').current;
 
   const clonedElements = Array.from({ length: count }).map((_, index) => {
     if (React.isValidElement<InputBoxProps>(firstChild)) {
@@ -102,8 +102,11 @@ function ClonedFormInputElements({
         valueSync: true,
         ...elementProps,
         placeholder: OTP_PLACEHOLDER_ARR[index],
-        name: "",
-        form: "none", // @HINT: Stop input from being submitted by any HTML form: `<input form="none" name="">`
+        pattern: '[0-9]*',
+        autoComplete: index === 0 ? 'one-time-code' : undefined,
+        maxLength: index === 0 ? undefined : elementProps.maxLength,
+        name: '',
+        form: 'none', // @HINT: Stop input from being submitted by any HTML form: `<input form="none" name="">`
         defaultValue: defaultValues.charAt(index) || dValue,
         onChange,
         onPaste,
@@ -111,7 +114,7 @@ function ClonedFormInputElements({
         onKeyDown,
         onBeforeInput,
         key: `${keyPrefix.toLowerCase()}-${index}`,
-        ["aria-label"]: `Digit ${index + 1} of ${count}`,
+        ['aria-label']: `Digit ${index + 1} of ${count}`,
         [`data-${keyPrefix.toLowerCase()}-index`]: String(index),
       });
     }
@@ -124,14 +127,14 @@ function ClonedFormInputElements({
 const CodeEntryBox = ({
   name,
   masked = false,
-  entryType = "numeric",
-  inputMode = "numeric",
-  placeholder = "",
+  entryType = 'numeric',
+  inputMode = 'numeric',
+  placeholder = '',
   slots = 4,
   required = false,
   disabled = false,
-  defaultValue = "",
-  wrapperClassName = "",
+  defaultValue = '',
+  wrapperClassName = '',
   pasteTransformer = (pastedText: string) => pastedText,
   onChange,
   children,
@@ -139,17 +142,17 @@ const CodeEntryBox = ({
 }: React.PropsWithChildren<OTPEntryBoxProps>) => {
   const keyPrefix = useGenericId();
 
-  const STYLESHEET_ID = "react-busser-headless-ui_codeentrybox";
+  const STYLESHEET_ID = 'react-busser-headless-ui_codeentrybox';
   const MAX_NUMBER_INPUTS = slots;
   const MIN_LENGTH_INPUT = 1;
   const MAX_LENGTH_INPUT = 1;
   const NUMBER_REGEX = /^[0-9]+$/;
   const ALL_REGEX = /^.+$/;
   const INPUT_TYPE = masked
-    ? "password"
-    : entryType === "numeric"
-    ? "tel"
-    : "text";
+    ? 'password'
+    : entryType === 'numeric'
+      ? 'tel'
+      : 'text';
   const INPUT_CORE_PROPS = {
     type: INPUT_TYPE,
     required,
@@ -188,20 +191,20 @@ const CodeEntryBox = ({
     }
 
     if (hiddenInputRef.current) {
-      const newValue = letters.join("");
+      const newValue = letters.join('');
       if (hiddenInputRef.current.value !== newValue) {
         returnValue = true;
         const setInputValue = Object.getOwnPropertyDescriptor(
           HTMLInputElement.prototype,
-          "value"
+          'value'
         )!.set;
         /* @CHECK: https://www.designcise.com/web/tutorial/how-to-trigger-change-event-on-html-hidden-input-element-using-javascript */
-        if (typeof setInputValue !== "undefined") {
+        if (typeof setInputValue !== 'undefined') {
           setInputValue.call(hiddenInputRef.current, newValue);
           setTimeout(
-            (val) => {
-              if hiddenInputRef.current) {
-                hiddenInputRef.current.setAttribute("value", val);
+            (val: string) => {
+              if (hiddenInputRef.current) {
+                hiddenInputRef.current.setAttribute('value', val);
               }
             },
             0,
@@ -209,7 +212,7 @@ const CodeEntryBox = ({
           );
 
           hiddenInputRef.current.dispatchEvent(
-            new Event("input", { bubbles: true })
+            new Event('input', { bubbles: true })
           );
         }
       }
@@ -223,12 +226,12 @@ const CodeEntryBox = ({
       return hiddenInputRef.current.value;
     }
 
-    return "";
+    return '';
   };
 
   // @HINT: Priority: entryType > allCharactersAllowed
   const [selectedRegex] = useState<RegExp>(() => {
-    return entryType === "numeric" ? NUMBER_REGEX : ALL_REGEX
+    return entryType === 'numeric' ? NUMBER_REGEX : ALL_REGEX;
   });
 
   useSharedStyle(STYLESHEET_ID, BASE_CSS);
@@ -274,17 +277,17 @@ const CodeEntryBox = ({
   const handleOnInputChange = (
     event: React.ChangeEvent<HTMLInputElement> & { target: HTMLInputElement }
   ): void => {
-    const _name = event.target.getAttribute("name");
+    const _name = event.target.getAttribute('name');
 
-    if (_name === "_") {
-      event.target.setAttribute("name", "");
+    if (_name === '_') {
+      event.target.setAttribute('name', '');
       return;
     }
 
     const index = Number(
       event.target.dataset[`${keyPrefix.toLowerCase()}Index`]
     );
-    const inputLettersArray = getInputLettersString().split("");
+    const inputLettersArray = getInputLettersString().split('');
     const inputText = event.target.value;
 
     if (selectedRegex.test(inputText)) {
@@ -300,7 +303,7 @@ const CodeEntryBox = ({
   const handlePasteCapture = (
     event: React.ClipboardEvent<HTMLInputElement> & { target: HTMLInputElement }
   ) => {
-    const rawPastedText = event.clipboardData.getData("text/plain");
+    const rawPastedText = event.clipboardData.getData('text/plain');
     const pastedText = rawPastedText.slice(0, MAX_NUMBER_INPUTS);
 
     if (!selectedRegex.test(pastedText)) {
@@ -318,7 +321,7 @@ const CodeEntryBox = ({
       event.target.dataset[`${keyPrefix.toLowerCase()}Index`]
     );
     const rawPastedText = pasteTransformer(
-      event.clipboardData.getData("text/plain") || ""
+      event.clipboardData.getData('text/plain') || ''
     );
     const candidateText = rawPastedText.slice(0, MAX_NUMBER_INPUTS - index);
 
@@ -326,8 +329,8 @@ const CodeEntryBox = ({
       return;
     }
 
-    const pastedText = candidateText.split("");
-    const inputLettersArray = getInputLettersString().split("");
+    const pastedText = candidateText.split('');
+    const inputLettersArray = getInputLettersString().split('');
     const isOverMaxLength = index + pastedText.length >= MAX_NUMBER_INPUTS;
 
     let chars = [];
@@ -350,16 +353,17 @@ const CodeEntryBox = ({
 
     const setInputValue = Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,
-      "value"
+      'value'
     )!.set;
 
     chars.map((char) => {
       /* @CHECK: https://www.designcise.com/web/tutorial/how-to-trigger-change-event-on-html-hidden-input-element-using-javascript */
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setInputValue.call(nextInput, char);
-        nextInput.setAttribute("name", "_");
-        nextInput.dispatchEvent(new Event("input", { bubbles: true }));
-        nextInput = nextInput.nextElementSibling as EventTarget & HTMLInputElement;
+        nextInput.setAttribute('name', '_');
+        nextInput.dispatchEvent(new Event('input', { bubbles: true }));
+        nextInput = nextInput.nextElementSibling as EventTarget &
+          HTMLInputElement;
       }
     });
 
@@ -367,10 +371,12 @@ const CodeEntryBox = ({
   };
 
   const handleOnBeforeInputKeyDown = (
-    event: React.CompositionEvent<HTMLInputElement>
+    event: InputEvent | React.FormEvent<HTMLInputElement>
   ) => {
-    const data = event.data;
-    const letters = (getInputLettersString() + data).slice("");
+    const srcElement =
+      'nativeEvent' in event ? (event.nativeEvent as InputEvent) : event;
+    const data = srcElement.data;
+    const letters = (getInputLettersString() + data).slice(0);
     setInputLettersArray(letters);
   };
 
@@ -396,26 +402,26 @@ const CodeEntryBox = ({
 
     if (
       event.keyCode === 8 ||
-      event.key === "Backspace" ||
+      event.key === 'Backspace' ||
       event.keyCode === 46 ||
-      event.key === "Delete"
+      event.key === 'Delete'
     ) {
       event.preventDefault();
       const inputLettersString = getInputLettersString();
-      const inputLettersArray = inputLettersString.split("");
+      const inputLettersArray = inputLettersString.split('');
       const value = inputLettersString.charAt(index);
       setInputLettersArray([
         ...inputLettersArray.slice(0, index),
-        "",
+        '',
         ...inputLettersArray.slice(index + 1),
       ]);
       if (value || event.target.value) {
-        event.target.value = "";
+        event.target.value = '';
         focusPrevInput(index, event.target.parentNode);
       }
-    } else if (event.keyCode === 37 || event.key === "ArrowLeft") {
+    } else if (event.keyCode === 37 || event.key === 'ArrowLeft') {
       focusPrevInput(index, event.target.parentNode);
-    } else if (event.keyCode === 39 || event.key === "ArrowRight") {
+    } else if (event.keyCode === 39 || event.key === 'ArrowRight') {
       focusNextInput(index, event.target.parentNode);
     }
   };
@@ -425,18 +431,20 @@ const CodeEntryBox = ({
       className={wrapperClassName}
       /** @ts-ignore */
       onPasteCapture={handlePasteCapture}
-      data-codeentrybox-root={"yes"}
+      data-codeentrybox-root={'yes'}
+      aria-label={props.title}
+      role={'group'}
     >
       {/* Screen readers will announce this first */}
-      <legend className={"sr-only"}>{props.title}</legend>
+      <legend className={'sr-only'}>{props.title}</legend>
       <input
-        type={"text"}
+        type={'text'}
         name={name}
-        data-codeentrybox-hidden={""}
+        data-codeentrybox-hidden={''}
         defaultValue={
           hiddenInputRef.current ? hiddenInputRef.current.value : defaultValue
         }
-        onChange={typeof onChange === "function" ? onChange : undefined}
+        onChange={typeof onChange === 'function' ? onChange : undefined}
         ref={hiddenInputRef}
       />
       <ClonedFormInputElements
@@ -449,6 +457,7 @@ const CodeEntryBox = ({
         onFocus={handleOnInputFocus}
         onKeyDown={handleOnInputKeyDown}
         onMouseUp={handleOnInputMouseUp}
+        /* @ts-ignore */
         onBeforeInput={handleOnBeforeInputKeyDown}
       >
         {children}
@@ -459,7 +468,7 @@ const CodeEntryBox = ({
 
 const CodeInput = ({
   ...props
-}: Omit<InputBoxProps, "onChange" | "type" | "children">) => {
+}: Omit<InputBoxProps, 'onChange' | 'type' | 'children'>) => {
   return <InputBox {...props} />;
 };
 

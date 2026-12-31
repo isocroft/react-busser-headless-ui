@@ -1,9 +1,9 @@
-import { useState, useCallback } from "react";
-import { useHistory, useLocation } from "react-router-dom";
+import { useState, useCallback } from 'react';
+import { useHistory, useLocation } from 'react-router-dom';
 
 type History = ReturnType<typeof useHistory>;
 
-export const DEFAULT_TAB_QUERY = "active_tab__react-busser";
+export const DEFAULT_TAB_QUERY = 'active_tab__react-busser';
 
 const writeTabQuery = (
   history: History,
@@ -13,19 +13,19 @@ const writeTabQuery = (
 ) => {
   const searchParams = new URLSearchParams(history.location.search);
   const nextValue = String(tabIndex + 1);
- 
+
   if (searchParams.get(queryKey) === nextValue) {
     return;
   }
- 
+
   searchParams.set(queryKey, nextValue);
- 
+
   const nextLocation = {
     pathname: history.location.pathname,
     search: `?${searchParams.toString()}`,
     hash: history.location.hash,
   };
- 
+
   if (replaceInHistory) {
     history.replace(nextLocation);
   } else {
@@ -51,15 +51,15 @@ export const useTabsCore = (
   const history = useHistory();
   const location = useLocation();
   const [localTabIndex, setLocalTabIndex] = useState(defaultTabIndex);
- 
+
   const urlTabIndex = disableTabIdOnUrlQuery
     ? null
     : parseTabQueryValue(
         new URLSearchParams(location.search).get(activeTabIdQuery)
       );
- 
+
   const activeTabIndex = urlTabIndex ?? localTabIndex;
- 
+
   const setActiveTabIndex = useCallback(
     (tabIndex: number) => {
       if (disableTabIdOnUrlQuery) {
@@ -70,8 +70,6 @@ export const useTabsCore = (
     },
     [history, activeTabIdQuery, disableTabIdOnUrlQuery, replaceInHistory]
   );
- 
+
   return [activeTabIndex, setActiveTabIndex] as const;
 };
-
-

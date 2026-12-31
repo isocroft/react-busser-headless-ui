@@ -1,6 +1,6 @@
-import React, { FC } from "react";
+import React, { FC } from 'react';
 
-const Button: FC<Omit<React.ComponentProps<"button">, "role">> = ({
+const Button: FC<Omit<React.ComponentProps<'button'>, 'role'>> = ({
   id,
   name,
   tabIndex = 0,

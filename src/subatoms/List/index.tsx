@@ -1,8 +1,6 @@
-import React, { useRef, useCallback, useEffect } from "react";
+import React from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-
-import type { Ref } from "react";
+import { hasChildren } from '../../_shared/helpers';
 
 type CustomElementTagPropsWithRef<T extends React.ElementType> =
   React.ComponentProps<T> & {
@@ -12,22 +10,22 @@ type CustomElementTagPropsWithRef<T extends React.ElementType> =
 const $List = <D extends string | Record<string, string | number | object>>(
   {
     data = [],
-    listItemClassName = "",
-    keyPropName = "id",
-    textPropName = "text",
-    as: Component = "ul",
-    DataListItem = "li",
+    listItemClassName = '',
+    keyPropName = 'id',
+    textPropName = 'text',
+    as: Component = 'ul',
+    DataListItem = 'li',
     children,
     ...props
-  }: Omit<React.ComponentProps<"ol">, "start" | "reversed"> &
-    Omit<CustomElementTagPropsWithRef<"ul" | "ol" | "menu">, "ref"> & {
+  }: Omit<React.ComponentProps<'ol'>, 'start' | 'reversed'> &
+    Omit<CustomElementTagPropsWithRef<'ul' | 'ol' | 'menu'>, 'ref'> & {
       data?: Array<D>;
       keyPropName?: string;
       textPropName?: string;
       listItemClassName?: string;
       DataListItem?:
         | React.ElementType
-        | React.ComponentType<React.ComponentProps<"li"> & { listitem: D }>;
+        | React.ComponentType<React.ComponentProps<'li'> & { listitem: D }>;
     },
   ref: React.Ref<HTMLUListElement & HTMLOListElement>
 ) => {
@@ -36,10 +34,10 @@ const $List = <D extends string | Record<string, string | number | object>>(
       {hasChildren(children, 0)
         ? data.map((todo, index) => {
             const keyValue =
-              typeof todo !== "object"
+              typeof todo !== 'object'
                 ? String(index)
                 : ((todo[keyPropName] || String(index)) as React.Key);
-            if (typeof DataListItem === "function") {
+            if (typeof DataListItem === 'function') {
               return (
                 <DataListItem
                   key={keyValue}
@@ -57,7 +55,7 @@ const $List = <D extends string | Record<string, string | number | object>>(
                 role="listitem"
                 data-key-index={String(index)}
               >
-                {typeof todo !== "object" ? String(todo) : todo[textPropName]}
+                {typeof todo !== 'object' ? String(todo) : todo[textPropName]}
               </DataListItem>
             );
           })

@@ -1,17 +1,28 @@
-import React, { useRef, useState, useCallback, useEffect } from "react";
-import { useTextFilteredList } from "react-busser";
-import pick from "lodash.pick";
+import React, { useRef, useEffect } from 'react';
+import { useTextFilteredList } from 'react-busser';
+import pick from 'lodash.pick';
+/* 
+  const pick = (obj, keys) => {
+    return Object.fromEntries(keys.filter(k => k in obj).map(k => [k, obj[k]]));
+  }
+*/
 
-import { useComboBoxCore } from "./internal";
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
-import { hasChildren, isSubChild } from "../../_shared/helpers";
+import { useComboBoxCore } from './internal';
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
+import { hasChildren, isSubChild } from '../../_shared/helpers';
 
-import type { ComboBoxComposite, ComboBoxItem } from "./internal";
-import type { FC, ComponentPropsWithRef } from "react";
+import type { ComboBoxComposite, ComboBoxItem } from './internal';
+import type {
+  FC,
+  ComponentPropsWithRef,
+  /*RefObject,*/
+  MutableRefObject,
+  ReactElement,
+} from 'react';
 
 const useMutationObserver = (
-  ref,
-  callback,
+  ref: MutableRefObject<HTMLElement | null>,
+  callback: MutationCallback,
   options = {
     attributes: true,
     characterData: false,
@@ -20,7 +31,7 @@ const useMutationObserver = (
   }
 ) => {
   useEffect(() => {
-    let observer = null;
+    let observer: MutationObserver | null = null;
     if (ref.current) {
       observer = new window.MutationObserver(callback);
       observer.observe(ref.current, options);
@@ -42,21 +53,22 @@ type CustomElementTagProps<T extends React.ElementType> =
 
 const Trigger = <I extends ComboBoxItem>({
   children,
-  className = "",
+  title,
+  className = '',
   style,
-  type = "button",
-  placeholder = "",
+  type = 'button',
+  placeholder = '',
   onTriggerClick = () => undefined,
   composite = { selectedIndex: -1, selectedItem: null },
   ...props
-}: Omit<React.ComponentProps<"div">, "onClick"> & {
-     type?: "button" | "panel";
-     placeholder?: string;
-     composite?: ComboBoxComposite<I>;
-     onTriggerClick?: () => void;
-   }) => {
+}: Omit<React.ComponentProps<'div'>, 'onClick'> & {
+  type?: 'button' | 'panel';
+  placeholder?: string;
+  composite?: ComboBoxComposite<I | null>;
+  onTriggerClick?: () => void;
+}) => {
   const getTriggerDisplay = (
-    selectedItem: I,
+    selectedItem: I | null,
     children: React.ReactNode,
     defaultText?: string
   ) => {
@@ -65,49 +77,55 @@ const Trigger = <I extends ComboBoxItem>({
 
     if (!noChild) {
       if (!selectedItem) {
-        return "Select an item...";
+        return 'Select an item...';
       }
 
-      return oneChild && React.isValidElement(children)
-        ? React.cloneElement(children, {
-          selectedItem: selectedItem
-        })
+      return oneChild && React.isValidElement<ComboBoxComposite<I | null>>(children)
+        ? React.cloneElement<ComboBoxComposite<I | null>>(children, {
+            selectedItem: selectedItem,
+          })
         : null;
     }
 
     return selectedItem
-      ? selectedItem?.text || "Select an item..."
-      : defaultText || "Select an item...";
+      ? selectedItem?.text || 'Select an item...'
+      : defaultText || 'Select an item...';
   };
 
   return (
     <>
-      {type === "button"
-        ? <button
-            tabIndex={0}
-            key={placeholder}
-            onClick={() => {
-              if (typeof onTriggerClick === "function") {
-                onTriggerClick();
-              }
-            }}
-            className={className}
-            title={title}
-            role={type}
-            style={style}
-            type={type}
-          >
-        {
-          getTriggerDisplay(composite.selectedItem, children, placeholder)
-        }
+      {type === 'button' ? (
+        <button
+          tabIndex={0}
+          key={placeholder}
+          onClick={() => {
+            if (typeof onTriggerClick === 'function') {
+              onTriggerClick();
+            }
+          }}
+          className={className}
+          title={title}
+          role={type}
+          style={style}
+          type={type}
+        >
+          {getTriggerDisplay(composite.selectedItem, children, placeholder)}
         </button>
-      : <div className={className} style={style} title={title} {...props} onClick={() => {
-        if (typeof onTriggerClick === "function") {
-          onTriggerClick();
-        }
-      }}>
-        {getTriggerDisplay(composite.selectedItem, children, placeholder)}
-      </div>}
+      ) : (
+        <div
+          className={className}
+          style={style}
+          title={title}
+          {...props}
+          onClick={() => {
+            if (typeof onTriggerClick === 'function') {
+              onTriggerClick();
+            }
+          }}
+        >
+          {getTriggerDisplay(composite.selectedItem, children, placeholder)}
+        </div>
+      )}
     </>
   );
 };
@@ -116,11 +134,11 @@ const C_$$ListItem: FC<
   {
     disabled?: boolean;
     selected: boolean;
-  } & CustomElementTagProps<"li">
+  } & CustomElementTagProps<'li'>
 > = ({
-  as: Component = "li",
+  as: Component = 'li',
   children,
-  className = "",
+  className = '',
   style,
   selected,
   disabled,
@@ -143,48 +161,55 @@ const C_$$ListItem: FC<
 type ComboBoxListItemProps = React.ComponentProps<typeof C_$$ListItem>;
 
 const List = <I extends ComboBoxItem>({
-  as: Component = "ul",
+  as: Component = 'ul',
   children,
-  className = "",
+  className = '',
   style,
   render,
   items = [],
   ListItem = C_$$ListItem,
   isMultiSelect = false,
-  listItemClassName = "",
+  listItemClassName = '',
   onListItemClick = () => undefined,
   composite = { selectedIndex: -1, selectedItem: null },
-  innerRef = null,
+  innerRef = () => undefined,
   ...props
 }: {
   innerRef?: (node: HTMLOListElement | null) => void;
-  "data-retract-classlist-item"?: string;
+  'data-retract-classlist-item'?: string;
   listItemClassName?: string;
   items?: Array<I>;
   isMultiSelect?: boolean;
-  composite?: ComboBoxComposite<I>;
+  composite?: ComboBoxComposite<I | null>;
   onListItemClick?: (indexPosition?: number) => void;
   render?: (
     item: I,
     selected: boolean,
     injectedChildNode?: React.ReactNode
   ) => React.ReactElement;
-  ListItem: | React.ElementType
-      | React.ComponentType<ComboBoxListItemProps | (React.ComponentProps<"li"> & { selected: boolean, listitem: I })>;
-} & CustomElementTagProps<"ul" | "ol"> &
-  Omit<React.ComponentProps<"ol">, "start" | "reversed">
-}) => {
+  ListItem:
+    | React.ElementType
+    | React.ComponentType<
+        | ComboBoxListItemProps
+        | (React.ComponentProps<'li'> & { selected: boolean; listitem: I })
+      >;
+} & CustomElementTagProps<'ul' | 'ol'> &
+  Omit<React.ComponentProps<'ol'>, 'start' | 'reversed'>) => {
   const setSize = items.length;
   const noChild = hasChildren(children, 0);
-  const renderSubChild = (isDefaultChild, $child, $index) => {
+  const renderSubChild = (
+    isDefaultChild: boolean,
+    $child: ReactElement,
+    $index: number
+  ) => {
     if (isDefaultChild) {
-      return typeof render === "function"
+      return typeof render === 'function'
         ? render(
             items[$index],
             $index === composite.selectedIndex,
             $child.props.children
           )
-        : items[$index].text
+        : items[$index].text;
     }
 
     return null;
@@ -193,7 +218,7 @@ const List = <I extends ComboBoxItem>({
   return setSize > 0 ? (
     <>
       <Component
-        className={`${props['data-retract-classlist-item'] === "yes" ? "" : "combo_list "}${className}`}
+        className={`${props['data-retract-classlist-item'] === 'yes' ? '' : 'combo_list '}${className}`}
         style={style}
         {...props}
         role="listbox"
@@ -207,10 +232,12 @@ const List = <I extends ComboBoxItem>({
       >
         {noChild
           ? items.map((item, index) => {
-              const keyValue = String((item.id || item.text) + "_" + index) as React.Key;
+              const keyValue = String(
+                (item.id || item.text) + '_' + index
+              ) as React.Key;
               const selected = index === composite.selectedIndex;
 
-              if (ListItem.name === 'C_$$ListItem') {
+              if (isSubChild(ListItem, 'C_$$ListItem')) {
                 return (
                   <ListItem
                     id={item.id}
@@ -224,7 +251,7 @@ const List = <I extends ComboBoxItem>({
                       selected || isMultiSelect ? selected : undefined
                     }
                   >
-                    {typeof render === "function"
+                    {typeof render === 'function'
                       ? render(item, index === composite.selectedIndex)
                       : item.text}
                   </ListItem>
@@ -249,17 +276,27 @@ const List = <I extends ComboBoxItem>({
             })
           : (React.isValidElement(children) &&
               React.Children.map(children, (child, _index) => {
-                const isDefaultSubChild = isSubChild(child, "C_$$ListItem");
-                const newChild = renderSubChild(isDefaultSubChild, child, _index);
+                const isDefaultSubChild = isSubChild(child, 'C_$$ListItem');
+                const newChild = renderSubChild(
+                  isDefaultSubChild,
+                  child,
+                  _index
+                );
 
-                return React.cloneElement(child, newChild !== null ? {
-                  children: newChild,
-                  selected: _index === composite.selectedIndex,
-                  onClick: () => onListItemClick(_index),
-                } : {
-                  selected: index === composite.selectedIndex,
-                  onClick: () => onListItemClick(_index)
-                });
+                return React.cloneElement(
+                  child.props.children,
+                  newChild !== null
+                    ? {
+                        children: newChild,
+                        selected: _index === composite.selectedIndex,
+                        onClick: () => onListItemClick(_index),
+                      }
+                    : {
+                        children: null,
+                        selected: _index === composite.selectedIndex,
+                        onClick: () => onListItemClick(_index),
+                      }
+                );
               })) ||
             null}
       </Component>
@@ -267,42 +304,45 @@ const List = <I extends ComboBoxItem>({
   ) : null;
 };
 
+type InjectedListProps<L> = {
+  searchWrapperClassName?: string;
+  searchInputClassName?: string;
+  searchAlgorithmOption?: 'specific' | 'fuzzy' | 'complete';
+  innerRef?: (node: HTMLOListElement | null) => void;
+  'data-retract-classlist-item'?: string;
+  isMultiSelect?: boolean;
+  items?: Array<L>;
+  composite?: ComboBoxComposite<L>;
+  onListItemClick?: (indexPosition?: number) => void;
+  render?: (
+    item: L,
+    selected: boolean,
+    injectedChildNode?: React.ReactNode
+  ) => React.ReactElement;
+};
+
 const SearchableList = <I extends ComboBoxItem>({
-  as: Component = "section",
+  as: Component = 'section',
   children,
-  className = "",
+  className = '',
   style,
   render,
   searchInputClassName,
   searchWrapperClassName,
   items = [],
-  searchAlgorithmOption = "specific",
+  searchAlgorithmOption = 'specific',
   isMultiSelect = false,
   onListItemClick = () => undefined,
   composite = { selectedIndex: -1, selectedItem: null },
-  innerRef = null,
+  innerRef = () => undefined,
   ...props
-}: {
-    searchWrapperClassName?: string;
-    searchInputClassName?: string;
-    searchAlgorithmOption?: "specific" | "fuzzy" | "complete";
-    innerRef?: (node: HTMLOListElement | null) => void;
-    isMultiSelect?: boolean;
-    items?: Array<I>;
-    composite?: ComboBoxComposite<I>;
-    onListItemClick?: (indexPosition?: number) => void;
-    render?: (
-      item: I,
-      selected: boolean,
-      injectedChildNode?: React.ReactNode
-    ) => React.ReactElement;
-  } & CustomElementTagProps<"section">) => {
+}: InjectedListProps<I> & CustomElementTagProps<'section'>) => {
   const oneChild = hasChildren(children, 1);
   const searchInputId = useGenericId();
   const searchInputName = `search-box__${searchInputId}__${Date.now()}`;
   const [controller, handleChange] = useTextFilteredList<I>(
     {
-      text: "",
+      text: '',
       list: items,
     },
     {
@@ -310,7 +350,7 @@ const SearchableList = <I extends ComboBoxItem>({
     }
   );
   const onSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    return handleChange(event, ["text"]);
+    return handleChange(event, ['text']);
   };
 
   return (
@@ -318,7 +358,8 @@ const SearchableList = <I extends ComboBoxItem>({
       style={style}
       className={`combo_list ${className}`}
       {...props}
-      role="group">
+      role="group"
+    >
       <div className={searchWrapperClassName} key={searchInputId} role="search">
         <input
           type="text"
@@ -336,47 +377,51 @@ const SearchableList = <I extends ComboBoxItem>({
       {(React.isValidElement(children) &&
         oneChild &&
         React.Children.map(children, (child) => {
-          if (!isSubChild(child, "List")) {
+          if (!isSubChild(child, 'List')) {
             return null;
           }
 
-          return React.cloneElement(child, {
-            innerRef,
-            items: controller.list,
-            onListItemClick,
-            'data-retract-classlist-item': "yes",
-            render,
-            isMultiSelect,
-            composite,
-          });
+          if (React.isValidElement<InjectedListProps<I>>(child)) {
+            return React.cloneElement(child, {
+              innerRef,
+              items: controller.list,
+              onListItemClick,
+              'data-retract-classlist-item': 'yes',
+              render,
+              isMultiSelect,
+              composite,
+            });
+          }
         })) ||
         null}
     </section>
   );
 };
 
-const ComboBox = <I extends ComboBoxItem>({
-  as: Component = "div",
+const ComboBox = <I extends ComboBoxItem<unknown>>({
+  as: Component = 'div',
   items = [],
-  placeholder = "",
+  placeholder = '',
   onChange = () => undefined,
   onStateChanged = () => undefined,
   tabIndex,
   name,
   id,
-  className = "",
+  className = '',
   isMultiSelect = false,
+  dropdownToggleClassName,
   children,
   ...props
 }: {
   items: Array<I>;
   isMultiSelect?: boolean;
-  onStateChanged?: (state: "open" | "closed" | "disabled") => void;
+  dropdownToggleClassName?: string;
+  onStateChanged?: (state: 'open' | 'closed' | 'disabled') => void;
   onChange: (valueItem: I) => void;
-} & Pick<React.ComponentProps<"select">, "placeholder" | "name"> &
-  CustomElementTagProps<"div" | "section"> &
-  Omit<React.ComponentProps<"div">, "align">) => {
-  const renderChildren = (
+} & Pick<React.ComponentProps<'select'>, 'placeholder' | 'name'> &
+  CustomElementTagProps<'div' | 'section'> &
+  Omit<React.ComponentProps<'div'>, 'align'>) => {
+  function renderChildren(
     $children: React.ReactNode,
     extraChildProps: {
       items: Array<I>;
@@ -388,28 +433,28 @@ const ComboBox = <I extends ComboBoxItem>({
       isMultiSelect: boolean;
     },
     innerRef: (node?: HTMLOListElement) => void
-  ) => {
+  ) {
     const oneChild = hasChildren($children, 1);
     const noChild = hasChildren($children, 0);
 
     if (noChild || oneChild) {
       console.error(
-        "[Error]: <ComboBox /> requires no less than 2 valid children; <ComboBox.Trigger /> and (<ComboBox.List /> or <ComboBox.SearchableList />)"
+        '[Error]: <ComboBox /> requires no less than 2 valid children; <ComboBox.Trigger /> and (<ComboBox.List /> or <ComboBox.SearchableList />)'
       );
       return null;
     }
 
     const childrenList = React.Children.toArray($children);
 
-    if (typeof $children === "object") {
+    if (typeof $children === 'object') {
       if ($children !== null && Array.isArray(childrenList)) {
         return childrenList.map((child) => {
-          if (!React.isValidElement(child) || !("props" in child)) {
+          if (!React.isValidElement(child) || !('props' in child)) {
             return null;
           }
 
           switch (true) {
-            case isSubChild(child, "Trigger"):
+            case isSubChild(child, 'Trigger'):
               return React.cloneElement(
                 child,
                 Object.assign(
@@ -417,21 +462,21 @@ const ComboBox = <I extends ComboBoxItem>({
                   {
                     onClick: extraChildProps.onTriggerClick,
                   },
-                  pick(extraChildProps, ["placeholder", "composite"])
+                  pick(extraChildProps, ['placeholder', 'composite'])
                 )
               );
 
-            case isSubChild(child, "List"):
-            case isSubChild(child, "SearchableList") && items.length > 0:
+            case isSubChild(child, 'List'):
+            case isSubChild(child, 'SearchableList') && items.length > 0:
               return React.cloneElement(
                 child,
                 Object.assign(
                   {},
                   pick(extraChildProps, [
-                    "items",
-                    "onListItemClick",
-                    "isMultiSelect",
-                    "composite",
+                    'items',
+                    'onListItemClick',
+                    'isMultiSelect',
+                    'composite',
                   ]),
                   {
                     innerRef,
@@ -443,14 +488,16 @@ const ComboBox = <I extends ComboBoxItem>({
               if (items.length === 0) {
                 return null;
               }
-              return React.isValidElement(child) ? React.cloneElement(child, { items }); : null;
+              return React.isValidElement<{ items: I[] }>(child)
+                ? React.cloneElement(child, { items })
+                : null;
           }
         });
       }
     }
 
     return null;
-  };
+  }
 
   let element: HTMLElement | null = null;
 
@@ -463,13 +510,9 @@ const ComboBox = <I extends ComboBoxItem>({
     dropdownRef,
     handleKeys,
     setSelectedItem,
-  } = useComboBoxCore<I>(
-    items,
-    comboBoxId,
-    "$__dropdown:change:broadcast"
-  );
-  const STYLESHEET_ID = "react-busser-headless-ui_combo";
-  const BASE_CSS `
+  } = useComboBoxCore<I>(items, comboBoxId, '$__dropdown:change:broadcast');
+  const STYLESHEET_ID = 'react-busser-headless-ui_combo';
+  const BASE_CSS = `
     .combo_list {
       display: none;
       opacity: 0;
@@ -515,13 +558,13 @@ const ComboBox = <I extends ComboBoxItem>({
     if (composite.selectedItem) {
       if (hiddenInputRef.current) {
         hiddenInputRef.current.value = composite.selectedItem.value as string;
-        onChange(composite.selectedItem);
+        onChange(composite.selectedItem as I);
       }
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [composite.selectedIndex]);
 
-  const innerRef = (node) => {
+  const innerRef = (node: HTMLOListElement | undefined) => {
     if (!node) {
       if (dropdownRef.has(comboBoxId)) {
         dropdownRef.delete(comboBoxId);
@@ -537,25 +580,26 @@ const ComboBox = <I extends ComboBoxItem>({
   useMutationObserver({ current: element }, (mutations) => {
     mutations.forEach(function (mutation) {
       if (
-        mutation.type === "attributes" &&
-        mutation.attributeName === "class"
+        mutation.type === 'attributes' &&
+        mutation.attributeName === 'class'
       ) {
-        const canTriggerStateChangeEvent = mutation.target.className !== "";
+        const elem = mutation.target as HTMLElement;
+        const canTriggerStateChangeEvent = elem.className !== '';
 
         if (!canTriggerStateChangeEvent) {
           return;
         }
 
-        const currentState = mutation.target.classList.has(
-          dropdownToggleClassName || "show-list"
+        const currentState = elem.classList.contains(
+          dropdownToggleClassName || 'combo_show-list'
         )
-          ? "open"
-          : "closed";
+          ? 'open'
+          : 'closed';
 
         if (comboBoxRef.current) {
           comboBoxRef.current.setAttribute(
-            "aria-expanded",
-            currentState === "open" ? "true" : "false"
+            'aria-expanded',
+            currentState === 'open' ? 'true' : 'false'
           );
         }
 
@@ -577,7 +621,7 @@ const ComboBox = <I extends ComboBoxItem>({
       ref={comboBoxRef}
     >
       <>
-        <input type="hidden" name={name} value={""} ref={hiddenInputRef} />
+        <input type="hidden" name={name} value={''} ref={hiddenInputRef} />
         {renderChildren(
           children,
           {
@@ -585,7 +629,7 @@ const ComboBox = <I extends ComboBoxItem>({
             placeholder,
             onTriggerClick: toggleOpenState,
             onListItemClick: setSelectedItem,
-            composite,
+            composite: composite as ComboBoxComposite<I>,
             dropdownRef,
             isMultiSelect,
           },
@@ -605,10 +649,16 @@ type ComboBoxProps = React.ComponentProps<typeof ComboBox>;
 type ComboBoxListProps = React.ComponentProps<typeof List>;
 type ComboBoxTriggerProps = React.ComponentProps<typeof Trigger>;
 
-export type { ComboBoxProps, ComboBoxListProps, ComboBoxListItemProps, ComboBoxTriggerProps, ComboBoxItem }
+export type {
+  ComboBoxProps,
+  ComboBoxListProps,
+  ComboBoxListItemProps,
+  ComboBoxTriggerProps,
+  ComboBoxItem,
+};
 
 const ComboBoxEvent = {
-  DROPDOWN_CHANGE_BROADCAST: "$__dropdown:change:braodcast",
+  DROPDOWN_CHANGE_BROADCAST: '$__dropdown:change:braodcast',
 };
 
 export { ComboBoxEvent };

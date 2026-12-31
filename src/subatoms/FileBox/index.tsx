@@ -1,11 +1,11 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect } from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
+import { hasChildren } from '../../_shared/helpers';
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, Ref, CSSProperties, ComponentPropsWithRef } from "react";
+import type { FC, Ref, CSSProperties, ComponentPropsWithRef } from 'react';
 
-declare module "react" {
+declare module 'react' {
   interface InputHTMLAttributes<T> extends React.HTMLAttributes<T> {
     webkitdirectory?: string;
   }
@@ -13,24 +13,24 @@ declare module "react" {
 
 const FileBox: FC<
   Pick<
-    ComponentPropsWithRef<"input">,
-    | "accept"
-    | "multiple"
-    | "onChange"
-    | "onBlur"
-    | "tabIndex"
-    | "name"
-    | "id"
-    | "required"
-    | "disabled"
-    | "autoFocus"
+    ComponentPropsWithRef<'input'>,
+    | 'accept'
+    | 'multiple'
+    | 'onChange'
+    | 'onBlur'
+    | 'tabIndex'
+    | 'name'
+    | 'id'
+    | 'required'
+    | 'disabled'
+    | 'autoFocus'
   > & {
     className?: string;
     wrapperClassName?: string;
     wrapperStyle?: CSSProperties;
     labelClassName?: string;
     webkitdirectory?: boolean;
-    labelPosition?: "beforeInput" | "afterInput";
+    labelPosition?: 'beforeInput' | 'afterInput';
     prompt?: string;
     ref?: Ref<HTMLInputElement>;
   }
@@ -40,10 +40,10 @@ const FileBox: FC<
       id,
       name,
       tabIndex = 0,
-      wrapperClassName = "",
-      labelClassName = "",
-      labelPosition = "beforeInput",
-      prompt = "No File Chosen",
+      wrapperClassName = '',
+      labelClassName = '',
+      labelPosition = 'beforeInput',
+      prompt = 'No File Chosen',
       accept,
       wrapperStyle,
       webkitdirectory = false,
@@ -51,7 +51,7 @@ const FileBox: FC<
       children,
       onChange,
       onBlur,
-      className = "",
+      className = '',
       ...props
     },
     ref: Ref<HTMLInputElement>
@@ -60,7 +60,7 @@ const FileBox: FC<
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const fileStyledId = useGenericId();
 
-    const STYLESHEET_ID = "react-busser-headless-ui_file";
+    const STYLESHEET_ID = 'react-busser-headless-ui_file';
     const BASE_CSS = `
       :root {
         --file-input-content-${fileStyledId}-font-size: 1rem;
@@ -115,7 +115,7 @@ const FileBox: FC<
       }
       
     `;
-    
+
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
     useEffect(() => {
@@ -124,13 +124,13 @@ const FileBox: FC<
       /* @CHECK: https://github.com/Microsoft/TypeScript/issues/17827 */
       if (wrapperDivRef.current !== null && fileInputRef.current !== null) {
         const $style = window.getComputedStyle(wrapperDivRef.current);
-        const style = window.getComputedStyle(fileInputRef.current, "::after");
+        const style = window.getComputedStyle(fileInputRef.current, '::after');
         /* @ts-ignore */
-        if (style["font-size"] !== $style["font-size"]) {
+        if (style['font-size'] !== $style['font-size']) {
           document.documentElement.style.setProperty(
             `--file-input-content-${fileStyledId}-font-size`,
             /* @ts-ignore */
-            parseInt(style["font-size"]) / 16 + "rem"
+            parseInt(style['font-size']) / 16 + 'rem'
           );
         }
       }
@@ -138,12 +138,12 @@ const FileBox: FC<
 
     useEffect(() => {
       const onCancel = () => {
-        if (typeof prompt === "string" && prompt !== "") {
+        if (typeof prompt === 'string' && prompt !== '') {
           if (fileInputRef.current !== null) {
             fileInputRef.current.files = null;
-            fileInputRef.current.dispatchEvent(new Event("input"));
+            fileInputRef.current.dispatchEvent(new Event('input'));
             fileInputRef.current.dataset.prompt = prompt;
-            fileInputRef.current.setAttribute("title", prompt);
+            fileInputRef.current.setAttribute('title', prompt);
           }
         }
       };
@@ -151,12 +151,12 @@ const FileBox: FC<
       if (fileInputRef.current !== null) {
         /* @NOTE: ReactJS does not yet support the `onCancel` event on file inputs */
         /* @CHECK: https://github.com/facebook/react/issues/27858 */
-        fileInputRef.current.addEventListener("cancel", onCancel, false);
+        fileInputRef.current.addEventListener('cancel', onCancel, false);
       }
 
       return () => {
         if (fileInputRef.current !== null) {
-          fileInputRef.current.removeEventListener("cancel", onCancel, false);
+          fileInputRef.current.removeEventListener('cancel', onCancel, false);
         }
       };
     }, [fileInputRef]);
@@ -171,7 +171,7 @@ const FileBox: FC<
       >
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "beforeInput" && (
+          : (labelPosition === 'beforeInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(
@@ -184,63 +184,63 @@ const FileBox: FC<
               </label>
             )) ||
             null}
-          <input
-            id={id}
-            name={name}
-            type={"file"}
-            accept={accept}
-            title={
-              typeof prompt === "string" && prompt !== "" ? prompt : undefined
+        <input
+          id={id}
+          name={name}
+          type={'file'}
+          accept={accept}
+          title={
+            typeof prompt === 'string' && prompt !== '' ? prompt : undefined
+          }
+          onChange={(
+            event: React.ChangeEvent<HTMLInputElement> & {
+              target: HTMLInputElement;
             }
-            onChange={(
-              event: React.ChangeEvent<HTMLInputElement> & {
-                target: HTMLInputElement;
-              }
-            ) => {
-              if (typeof prompt === "string" && prompt !== "") {
-                const files = (event.target.files || [null]) as FileList;
-                const firstFile = files[0];
-  
-                if (firstFile) {
-                  const fileLength = files.length;
-                  if (fileInputRef.current !== null) {
-                    fileInputRef.current.dataset.prompt =
-                      fileLength === 1 ? firstFile.name : `${fileLength} files`;
-                    fileInputRef.current.setAttribute(
-                      "title",
-                      Array.from(files)
-                        .map((file) => file.name)
-                        .join("\r\n")
-                    );
-                  }
-                } else {
-                  if (fileInputRef.current !== null) {
-                    fileInputRef.current.dataset.prompt = prompt;
-                    fileInputRef.current.setAttribute("title", prompt);
-                  }
+          ) => {
+            if (typeof prompt === 'string' && prompt !== '') {
+              const files = (event.target.files || [null]) as FileList;
+              const firstFile = files[0];
+
+              if (firstFile) {
+                const fileLength = files.length;
+                if (fileInputRef.current !== null) {
+                  fileInputRef.current.dataset.prompt =
+                    fileLength === 1 ? firstFile.name : `${fileLength} files`;
+                  fileInputRef.current.setAttribute(
+                    'title',
+                    Array.from(files)
+                      .map((file) => file.name)
+                      .join('\r\n')
+                  );
+                }
+              } else {
+                if (fileInputRef.current !== null) {
+                  fileInputRef.current.dataset.prompt = prompt;
+                  fileInputRef.current.setAttribute('title', prompt);
                 }
               }
-              if (typeof onChange === "function") {
-                onChange(event);
-              }
-            }}
-            onBlur={onBlur}
-            data-prompt={prompt}
-            webkitdirectory={webkitdirectory ? "" : undefined}
-            multiple={multiple ? multiple : undefined}
-            className={`file-updated-input ${className}`}
-            ref={(node) => {
-              if (node) {
-                fileInputRef.current = node;
-              } else {
-                fileInputRef.current = null;
-              }
-              return typeof ref === "function" ? ref(node) : ref;
-            }}
-          />
+            }
+            if (typeof onChange === 'function') {
+              onChange(event);
+            }
+          }}
+          onBlur={onBlur}
+          data-prompt={prompt}
+          webkitdirectory={webkitdirectory ? '' : undefined}
+          multiple={multiple ? multiple : undefined}
+          className={`file-updated-input ${className}`}
+          ref={(node) => {
+            if (node) {
+              fileInputRef.current = node;
+            } else {
+              fileInputRef.current = null;
+            }
+            return typeof ref === 'function' ? ref(node) : ref;
+          }}
+        />
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "afterInput" && (
+          : (labelPosition === 'afterInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(

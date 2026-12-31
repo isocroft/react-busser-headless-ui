@@ -4,26 +4,25 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  createContext
-} from "react";
-import { useOutsideClick } from "react-busser";
+  createContext,
+} from 'react';
+import { useOutsideClick } from 'react-busser';
 
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
 
+import type { Ref, MutableRefObject } from 'react';
 
-import type { Ref, MutableRefObject } from "react";
-  
 const PopoverContext = createContext<{
   closeTriggerEventNameSuffix: string;
   getPickerElementFromRoot: () => MutableRefObject<HTMLDivElement | null>;
 }>({
-  closeTriggerEventNameSuffix: "",
+  closeTriggerEventNameSuffix: '',
   getPickerElementFromRoot() {
     return {
       current:
-        typeof window === "undefined"
+        typeof window === 'undefined'
           ? null
-          : window.document.createElement("div"),
+          : window.document.createElement('div'),
     };
   },
 });
@@ -37,7 +36,7 @@ const PopoverShowTrigger = ({
   isToggle = false,
   onClick,
   ...props
-}: React.ComponentProps<"div"> & { isToggle?: boolean }) => {
+}: React.ComponentProps<'div'> & { isToggle?: boolean }) => {
   const { getPickerElementFromRoot, closeTriggerEventNameSuffix } =
     usePopoverPicker();
   const [pickerBoxRef] = useState(() => getPickerElementFromRoot());
@@ -49,7 +48,7 @@ const PopoverShowTrigger = ({
       }
     ) => {
       if (event.target && event.target.classList) {
-        event.target.classList.toggle("show");
+        event.target.classList.toggle('show');
       }
     };
 
@@ -74,12 +73,12 @@ const PopoverShowTrigger = ({
         }
       }
     };
-  /* eslint-disable-next-line react-hooks/exhaustive-deps */
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, []);
   const onTriggerClick = (event: React.MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
 
-    if (typeof onClick === "function") {
+    if (typeof onClick === 'function') {
       onClick(event);
     }
 
@@ -112,13 +111,13 @@ const PopoverShowTrigger = ({
 
 const PopoverContent = ({
   children,
-  position = { horizontalAnchor: "left", verticalAnchor: "top" },
-  className = "",
+  position = { horizontalAnchor: 'left', verticalAnchor: 'top' },
+  className = '',
   ...props
-}: React.ComponentProps<"div"> & {
+}: React.ComponentProps<'div'> & {
   position?: {
-    horizontalAnchor: "left" | "right";
-    verticalAnchor: "top" | "bottom";
+    horizontalAnchor: 'left' | 'right';
+    verticalAnchor: 'top' | 'bottom';
   };
 }) => {
   let { getPickerElementFromRoot } = usePopoverPicker();
@@ -147,21 +146,21 @@ const PopoverContent = ({
 
 const PopoverCloseTrigger = ({
   children,
-  className = "",
+  className = '',
   onClick,
   ...props
-}: React.ComponentProps<"span">) => {
+}: React.ComponentProps<'span'>) => {
   const { getPickerElementFromRoot } = usePopoverPicker();
   const [pickerBoxRef] = useState(() => getPickerElementFromRoot());
   const onCloseTriggerClick = (event: React.MouseEvent<HTMLSpanElement>) => {
-    if (typeof onClick === "function") {
+    if (typeof onClick === 'function') {
       onClick(event);
     }
 
     if (!event.defaultPrevented) {
       if (pickerBoxRef.current !== null) {
-        if (pickerBoxRef.current.classList.contains("show")) {
-          pickerBoxRef.current.classList.remove("show");
+        if (pickerBoxRef.current.classList.contains('show')) {
+          pickerBoxRef.current.classList.remove('show');
         }
       }
     }
@@ -184,9 +183,9 @@ const PBox = React.forwardRef(
       children,
       onFocus,
       onPointerUp,
-      className = "",
+      className = '',
       ...props
-    }: React.ComponentProps<"section">,
+    }: React.ComponentProps<'section'>,
     ref: Ref<HTMLElement>
   ) => {
     //const popoverStyleRef = useRef<HTMLStyleElement | null>(null);
@@ -199,7 +198,7 @@ const PBox = React.forwardRef(
       },
     });
 
-    const STYLESHEET_ID = "react-busser-headless-ui_popover";
+    const STYLESHEET_ID = 'react-busser-headless-ui_popover';
     /* eslint-disable no-useless-escape */
     const BASE_CSS = `
       .popover_wrapper-box,
@@ -240,14 +239,14 @@ const PBox = React.forwardRef(
       }
     `;
     /* eslint-enable no-useless-escape */
-    
+
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
     const [wrapperNodeRef] = useOutsideClick<HTMLElement>((wrapperNode) => {
       if (wrapperNode) {
         if (pickerBoxRef.current !== null) {
-          if (pickerBoxRef.current.classList.contains("show")) {
-            pickerBoxRef.current.classList.remove("show");
+          if (pickerBoxRef.current.classList.contains('show')) {
+            pickerBoxRef.current.classList.remove('show');
           }
         }
       }
@@ -258,17 +257,16 @@ const PBox = React.forwardRef(
       } else {
         wrapperNodeRef.current = null;
       }
-      
-      if (typeof ref === "function") {
+
+      if (typeof ref === 'function') {
         ref(node);
       }
 
-      if (ref !== null
-        && ref instanceof Object
-          && 'current' in ref) {
+      if (ref !== null && ref instanceof Object && 'current' in ref) {
+        /* @ts-ignore */
         ref.current = node;
       }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+      /* eslint-disable-next-line react-hooks/exhaustive-deps */
     }, []);
 
     useEffect(() => {
@@ -282,40 +280,40 @@ const PBox = React.forwardRef(
             const elementWidth = width || right - left;
             const elementHeight =
               parseInt(
-                window.getComputedStyle(pickerBoxRef.current)["height"]
+                window.getComputedStyle(pickerBoxRef.current)['height']
               ) || 0;
 
             if (viewportWidth - right <= elementWidth) {
-              pickerBoxRef.current.dataset.horizontalPositionAnchor = "right";
+              pickerBoxRef.current.dataset.horizontalPositionAnchor = 'right';
             } else {
-              pickerBoxRef.current.dataset.horizontalPositionAnchor = "left";
+              pickerBoxRef.current.dataset.horizontalPositionAnchor = 'left';
             }
 
             if (viewportHeight - bottom <= elementHeight) {
-              pickerBoxRef.current.dataset.verticalPositionAnchor = "bottom";
+              pickerBoxRef.current.dataset.verticalPositionAnchor = 'bottom';
             } else {
-              pickerBoxRef.current.dataset.verticalPositionAnchor = "top";
+              pickerBoxRef.current.dataset.verticalPositionAnchor = 'top';
             }
           }
         }
       };
 
-      window.addEventListener("resize", onResize, false);
-      window.addEventListener("scroll", onResize, false);
+      window.addEventListener('resize', onResize, false);
+      window.addEventListener('scroll', onResize, false);
 
       if (wrapperNodeRef.current !== null) {
-        wrapperNodeRef.current.addEventListener("focuswithin", onResize, false);
+        wrapperNodeRef.current.addEventListener('focuswithin', onResize, false);
       }
 
       onResize();
 
       return () => {
-        window.removeEventListener("resize", onResize, false);
-        window.removeEventListener("scroll", onResize, false);
+        window.removeEventListener('resize', onResize, false);
+        window.removeEventListener('scroll', onResize, false);
 
         if (wrapperNodeRef.current !== null) {
           wrapperNodeRef.current.removeEventListener(
-            "focuswithin",
+            'focuswithin',
             onResize,
             false
           );
@@ -333,7 +331,7 @@ const PBox = React.forwardRef(
             currenTarget: HTMLElement;
           }
         ) => {
-          if (typeof onPointerUp === "function") {
+          if (typeof onPointerUp === 'function') {
             onPointerUp(event);
           }
 
@@ -348,7 +346,7 @@ const PBox = React.forwardRef(
                 )
               );
               if (!hasCloseTriggerSet) {
-                pickerBoxRef.current.classList.remove("show");
+                pickerBoxRef.current.classList.remove('show');
               }
             }
           }
@@ -356,7 +354,7 @@ const PBox = React.forwardRef(
         onFocus={(
           event: React.FocusEvent<HTMLElement> & { target: HTMLElement }
         ) => {
-          if (typeof onFocus === "function") {
+          if (typeof onFocus === 'function') {
             onFocus(event);
           }
 
@@ -365,16 +363,16 @@ const PBox = React.forwardRef(
               pickerBoxRef.current !== null &&
               !pickerBoxRef.current.contains(event.target)
             ) {
-              if (!pickerBoxRef.current.classList.contains("show")) {
-                pickerBoxRef.current.classList.add("show");
+              if (!pickerBoxRef.current.classList.contains('show')) {
+                pickerBoxRef.current.classList.add('show');
               }
               wrapperNodeRef.current!.dispatchEvent(
-                new CustomEvent("focuswithin")
+                new CustomEvent('focuswithin')
               );
             }
           }
         }}
-        role={"group"}
+        role={'group'}
         // @/ts-expect-error will fix later because TS error reports that types don't match
         ref={$ref}
       >

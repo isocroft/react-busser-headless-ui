@@ -1,12 +1,11 @@
-import React from "react";
+import React from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-import { useSharedStyle } from "../../_shared/hooks";
+import { hasChildren } from '../../_shared/helpers';
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, Ref, ComponentPropsWithRef, CSSProperties } from "react";
+import type { FC, Ref, ComponentPropsWithRef, CSSProperties } from 'react';
 
-
-import { MarkIcon } from "./assets/MarkIcon";
+import { MarkIcon } from './assets/MarkIcon';
 
 const CheckBox: FC<
   {
@@ -14,30 +13,30 @@ const CheckBox: FC<
     wrapperClassName?: string;
     wrapperStyle?: CSSProperties;
     labelClassName?: string;
-    displayStyle?: "transparent" | "adjusted";
+    displayStyle?: 'transparent' | 'adjusted';
     checkIconSize?: number;
     checkIconFillColor?: string;
     ref?: Ref<HTMLInputElement>;
-  } & Omit<ComponentPropsWithRef<"input">, "type" | "placeholder" | "ref">
+  } & Omit<ComponentPropsWithRef<'input'>, 'type' | 'placeholder' | 'ref'>
 > = React.forwardRef(
   (
     {
       id,
       name,
       tabIndex = 0,
-      wrapperClassName = "",
-      labelClassName = "",
-      className = "",
+      wrapperClassName = '',
+      labelClassName = '',
+      className = '',
       children,
       wrapperStyle,
       checkIconSize = 27,
       checkIconFillColor,
-      displayStyle = "transparent",
+      displayStyle = 'transparent',
       ...props
     },
     ref: Ref<HTMLInputElement>
   ) => {
-    const STYLESHEET_ID = "react-busser-headless-ui_check";
+    const STYLESHEET_ID = 'react-busser-headless-ui_check';
     const BASE_CSS = `
         .check_wrapper-box {
           position: static;
@@ -93,7 +92,7 @@ const CheckBox: FC<
         }
      `;
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
-    
+
     return (
       <>
         <div className={wrapperClassName} style={wrapperStyle} role="group">
@@ -109,7 +108,7 @@ const CheckBox: FC<
               tabIndex={tabIndex}
               {...props}
               data-display-style={displayStyle}
-              className={"check_hidden-input"}
+              className={'check_hidden-input'}
               ref={ref}
             />
             <MarkIcon size={checkIconSize} iconFill={checkIconFillColor} />
@@ -131,7 +130,6 @@ const CheckBox: FC<
     );
   }
 );
-
 
 type CheckBoxProps = React.ComponentProps<typeof CheckBox>;
 

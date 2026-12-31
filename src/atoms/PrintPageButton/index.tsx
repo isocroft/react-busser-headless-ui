@@ -1,61 +1,51 @@
-import React from "react";
+import React from 'react';
 
-import Button from "../../subatoms/Button";
-import type { ButtonProps } from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
+import type { ButtonProps } from '../../subatoms/Button';
 
-import {
-  useUICommands
-} from "react-busser";
+import { useUICommands } from 'react-busser';
 
 const PrintPageButton = ({
   className,
   children,
   ...props
-}: Omit<ButtonProps, "onClick" | "type">) => {
+}: Omit<ButtonProps, 'onClick' | 'type'>) => {
   const commands = useUICommands({
     print: {
       documentTitle: document.title,
       onBeforePrint: () => {
-        const event = new Event(
-          "beforeprintstart",
-          { bubbles: true }
-        );
-        window.disptachEvent(event);
+        const event = new Event('beforeprintstart', { bubbles: true });
+        window.dispatchEvent(event);
       },
       onAfterPrint: () => {
-        const event = new Event(
-          "afterprintend",
-          { bubbles: true }
-        );
-        window.disptachEvent(event);
+        const event = new Event('afterprintend', { bubbles: true });
+        window.dispatchEvent(event);
       },
       onPrintError: () => {
-        const event = new Event(
-          "printingerrored",
-          { bubbles: true }
-        );
-        window.disptachEvent(event);
+        const event = new Event('printingerrored', { bubbles: true });
+        window.dispatchEvent(event);
       },
       nowPrinting: () => {
-        const event = new Event(
-          "printingstarted",
-          { bubbles: true }
-        );
-        window.disptachEvent(event)
-      }
-    }
+        const event = new Event('printingstarted', { bubbles: true });
+        window.dispatchEvent(event);
+      },
+    },
   });
-  
+
   return (
     <Button
       type="button"
       data-printer-object="trigger"
       aria-busy={false}
-      onClick={async (event: React.MouseEvent<HTMLButtonElement> & { target: HTMLButtonElement }) => {
+      onClick={async (
+        event: React.MouseEvent<HTMLButtonElement> & {
+          target: HTMLButtonElement;
+        }
+      ) => {
         const thisButton = event.target;
-        thisButton.setAttribute("aria-busy", "true");
+        thisButton.setAttribute('aria-busy', 'true');
         await commands.hub.print();
-        thisButton.setAttribute("aria-busy", "false");
+        thisButton.setAttribute('aria-busy', 'false');
       }}
       {...props}
       className={className}
@@ -63,7 +53,7 @@ const PrintPageButton = ({
       {children}
     </Button>
   );
-}
+};
 
 /*
 

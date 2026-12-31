@@ -1,4 +1,4 @@
-import React, { SVGAttributes } from "react";
+import React, { SVGAttributes } from 'react';
 
 interface CircleIconProps extends SVGAttributes<SVGElement> {
   size?: number;
@@ -8,12 +8,19 @@ interface CircleIconProps extends SVGAttributes<SVGElement> {
 
 export const CircleIcon = ({
   size = 16,
-  iconFill = "#ffffff",
-  iconStroke = "currentColor",
+  iconFill = '#ffffff',
+  iconStroke = 'currentColor',
   ...props
 }: CircleIconProps) => {
   return (
-    <svg width={size} height={size} viewBox="0 0 26 26" fill="none" {...props} role="presentation">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 26 26"
+      fill="none"
+      {...props}
+      role="presentation"
+    >
       <rect
         x={0.5}
         y={0.5}

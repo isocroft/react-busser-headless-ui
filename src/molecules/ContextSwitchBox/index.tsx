@@ -1,9 +1,9 @@
-import React, { FC, CSSProperties, useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import React, { FC, CSSProperties, useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
 
-import SwitchBox from "../../atoms/SwitchBox";
+import SwitchBox from '../../atoms/SwitchBox';
 
-import type { SwitchBoxProps } from "../../atoms/SwitchBox";
+import type { SwitchBoxProps } from '../../atoms/SwitchBox';
 
 const ContextSwitchBox: FC<
   SwitchBoxProps & {
@@ -17,13 +17,13 @@ const ContextSwitchBox: FC<
     }>;
   }
 > = ({
-  name = "",
+  name = '',
   children,
-  className = "",
-  wrapperClassName = "",
+  className = '',
+  wrapperClassName = '',
   tabIndex = 0,
   shouldUnregister = true,
-  labelClassName = "",
+  labelClassName = '',
   wrapperStyle,
   requiredErrorMessage,
   ErrorComponent,
@@ -33,8 +33,7 @@ const ContextSwitchBox: FC<
 }) => {
   const { register, getFieldState, formState } = useFormContext();
 
-  let { isDirty, invalid, error } = getFieldState(name, formState)
-  
+  let { isDirty, invalid, error } = getFieldState(name, formState);
 
   useEffect(() => {
     const fieldState = getFieldState(name, formState);
@@ -48,23 +47,20 @@ const ContextSwitchBox: FC<
         ? requiredErrorMessage || `${name} is required`
         : undefined,
     disabled,
-    shouldUnregister
+    shouldUnregister,
   };
 
-  if (typeof props.onChange === "function") {
+  if (typeof props.onChange === 'function') {
     mergedRegisterOptions.onChange = props.onChange;
-    delete props["onChange"];
+    delete props['onChange'];
   }
 
-  if (typeof props.onBlur === "function") {
+  if (typeof props.onBlur === 'function') {
     mergedRegisterOptions.onBlur = props.onBlur;
-    delete props["onBlur"];
+    delete props['onBlur'];
   }
 
-  const { onChange, onBlur, ref } = register(
-    name,
-    mergedRegisterOptions
-  );
+  const { onChange, onBlur, ref } = register(name, mergedRegisterOptions);
 
   return (
     <>
@@ -74,7 +70,7 @@ const ContextSwitchBox: FC<
         required={required}
         disabled={disabled}
         className={className}
-        aria-invalid={invalid ? "true" : "false"}
+        aria-invalid={invalid ? 'true' : 'false'}
         ref={(node?: HTMLInputElement | null) => ref(node)}
         onChange={onChange}
         onBlur={onBlur}
@@ -85,15 +81,14 @@ const ContextSwitchBox: FC<
       >
         {children}
       </SwitchBox>
-      {ErrorComponent
-        ? <ErrorComponent
-            isDirty={isDirty}
-            fieldName={name}
-            invalid={invalid}
-            errorMessage={error ? `${error.type}: ${error.message}` : null}
-          />
-        : null
-      }
+      {ErrorComponent ? (
+        <ErrorComponent
+          isDirty={isDirty}
+          fieldName={name}
+          invalid={invalid}
+          errorMessage={error ? `${error.type}: ${error.message}` : null}
+        />
+      ) : null}
     </>
   );
 };

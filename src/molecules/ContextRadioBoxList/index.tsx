@@ -1,8 +1,15 @@
-import React, { FC, CSSProperties, Ref, useRef, useEffect, useMemo } from "react";
-import type { RadioBoxListProps } from "./RadioBoxList";
-import { RadioIcon } from "./RadioBoxList";
+import React, {
+  FC,
+  CSSProperties,
+  Ref,
+  useRef,
+  useEffect,
+  useMemo,
+} from 'react';
+import type { RadioBoxListProps } from '../../atoms/RadioBoxList';
+import { RadioIconSizes } from '../../subatoms/RadioBox';
 
-import { useFormContext } from "react-hook-form";
+import { useFormContext } from 'react-hook-form';
 
 const hasChildren = (
   children: React.ReactNode | React.ReactNode[],
@@ -22,22 +29,22 @@ const isSubChild = <C extends React.ReactNode>(
   const getChildTypeName = (
     $child: React.ReactElement<C, string | React.JSXElementConstructor<string>>
   ) => {
-    if (typeof $child !== "object" || $child === null) {
-      return "";
+    if (typeof $child !== 'object' || $child === null) {
+      return '';
     }
     /* @ts-ignore */
-    return "render" in $child?.type ? $child?.type?.render?.name : $child?.type;
+    return 'render' in $child?.type ? $child?.type?.render?.name : $child?.type;
   };
 
   return (
     React.isValidElement<C>(child) &&
-    (typeof child?.type === "function"
+    (typeof child?.type === 'function'
       ? child?.type?.name === tag
       : String(getChildTypeName(child)).includes(tag))
   );
 };
 
-import { CircleIcon } from "../../subatoms/RadioBox/assets/CircleIcon";
+import { CircleIcon } from '../../subatoms/RadioBox/assets/CircleIcon';
 
 type CustomElementTagProps<T extends React.ElementType> =
   React.ComponentPropsWithRef<T> & {
@@ -46,14 +53,14 @@ type CustomElementTagProps<T extends React.ElementType> =
 
 type ContextRadioBoxListControlProps = {
   value?: string;
-  displayStyle?: "transparent" | "adjusted";
+  displayStyle?: 'transparent' | 'adjusted';
   radioIconFillColor?: string;
   radioIconStrokeColor?: string;
   radioIconSize?: number;
   ref?: Ref<HTMLInputElement>;
 } & Omit<
-  React.ComponentProps<"input">,
-  "type" | "placeholder" | "crossOrigin" | "ref" | "value"
+  React.ComponentProps<'input'>,
+  'type' | 'placeholder' | 'crossOrigin' | 'ref' | 'value'
 >;
 
 const InputOption: FC<
@@ -66,12 +73,12 @@ const InputOption: FC<
   {
     value,
     tabIndex = 0,
-    name = "",
+    name = '',
     id,
-    displayStyle = "transparent",
-    wrapperClassName = "",
-    labelClassName = "",
-    className = "",
+    displayStyle = 'transparent',
+    wrapperClassName = '',
+    labelClassName = '',
+    className = '',
     wrapperStyle,
     radioIconFillColor,
     radioIconStrokeColor,
@@ -84,7 +91,10 @@ const InputOption: FC<
   ref
 ) {
   return (
-    <div className={wrapperClassName ? wrapperClassName : ""} style={wrapperStyle}>
+    <div
+      className={wrapperClassName ? wrapperClassName : ''}
+      style={wrapperStyle}
+    >
       <span
         className={`
           radio_control-icon-box ${className}
@@ -100,12 +110,12 @@ const InputOption: FC<
           ref={ref}
           {...props}
           value={value}
-          className={"radio_hidden-input"}
+          className={'radio_hidden-input'}
         />
-        {typeof radioIconSize === "number" ? (
+        {typeof radioIconSize === 'number' ? (
           <CircleIcon
             size={radioIconSize}
-            iconFill={"transparent"}
+            iconFill={'transparent'}
             iconStroke={radioIconStrokeColor}
           />
         ) : null}
@@ -127,14 +137,14 @@ const InputOption: FC<
 });
 
 const ContextRadioBoxList = ({
-  as: Component = "div",
-  className = "",
-  name = "",
+  as: Component = 'div',
+  className = '',
+  name = '',
   children,
   tabIndex = 0,
-  displayStyle = "transparent",
-  wrapperClassName = "",
-  labelClassName = "",
+  displayStyle = 'transparent',
+  wrapperClassName = '',
+  labelClassName = '',
   radioIconFillColor,
   radioIconStrokeColor,
   requiredErrorMessage,
@@ -144,7 +154,7 @@ const ContextRadioBoxList = ({
   required,
   disabled,
   ...props
-}: Omit<RadioBoxListProps, "radioDefaultValue"> & {
+}: Omit<RadioBoxListProps, 'radioDefaultValue'> & {
   requiredErrorMessage?: string;
   shouldUnregister?: boolean;
   ErrorComponent?: React.FunctionComponent<{
@@ -178,7 +188,7 @@ const ContextRadioBoxList = ({
       .call<StyleSheetList, [], StyleSheet[]>(window.document.styleSheets)
       .filter((sheet) => {
         if (sheet.ownerNode) {
-          return sheet.ownerNode.nodeName === "STYLE";
+          return sheet.ownerNode.nodeName === 'STYLE';
         }
         return false;
       })
@@ -186,20 +196,20 @@ const ContextRadioBoxList = ({
         if (sheet.ownerNode && sheet.ownerNode instanceof Element) {
           return sheet.ownerNode.id;
         }
-        return "";
+        return '';
       })
-      .filter((id) => id !== "");
+      .filter((id) => id !== '');
 
     if (
       styleSheetsOnly.length > 0 &&
       /* @ts-ignore */
-      styleSheetsOnly.includes("react-busser-headless-ui_radio-contextbox")
+      styleSheetsOnly.includes('react-busser-headless-ui_radio-contextbox')
     ) {
       return;
     }
 
-    const radioStyle = window.document.createElement("style");
-    radioStyle.id = "react-busser-headless-ui_radio-contextbox";
+    const radioStyle = window.document.createElement('style');
+    radioStyle.id = 'react-busser-headless-ui_radio-contextbox';
 
     radioStyle.innerHTML = `
       .radio_wrapper-box {
@@ -261,7 +271,7 @@ const ContextRadioBoxList = ({
   const childrenProps = useMemo(
     () =>
       React.Children.map(children, (child) => {
-        if (!React.isValidElement(child) || !isSubChild(child, "InputOption")) {
+        if (!React.isValidElement(child) || !isSubChild(child, 'InputOption')) {
           return null;
         }
         const childValue: string = child.props.value;
@@ -287,7 +297,7 @@ const ContextRadioBoxList = ({
             radioIconStrokeColor,
             radioIconSize,
             ref: (node?: HTMLInputElement | null) => {
-              if (typeof ref === "function") {
+              if (typeof ref === 'function') {
                 ref(node);
               }
             },
@@ -313,17 +323,15 @@ const ContextRadioBoxList = ({
   return (
     <Component
       {...props}
-      className={`radio_wrapper-box${className ? ` ${className}` : ""}`}
+      className={`radio_wrapper-box${className ? ` ${className}` : ''}`}
       tabIndex={tabIndex}
-      onChange={(
-        e: React.ChangeEvent<HTMLInputElement>
-      ) => {
-        if (typeof props.onChange === "function") {
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+        if (typeof props.onChange === 'function') {
           props.onChange(e);
         }
       }}
       onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
-        if (typeof props.onBlur === "function") {
+        if (typeof props.onBlur === 'function') {
           props.onBlur(e);
         }
       }}
@@ -364,8 +372,6 @@ const ContextRadioBoxList = ({
 */
 
 ContextRadioBoxList.Option = InputOption;
-
-export { RadioIcon };
 
 type ContextRadioBoxListProps = React.ComponentProps<
   typeof ContextRadioBoxList

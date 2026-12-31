@@ -1,10 +1,13 @@
-import React, { useCallback, useMemo, useRef } from "react";
-import { useSearchParamStateValueUpdate, useSearchParamStateValue } from "react-busser";
+import React, { useCallback, useMemo, useRef } from 'react';
+import {
+  useSearchParamStateValueUpdate,
+  useSearchParamStateValue,
+} from 'react-busser';
 
-import Button from "../../subatoms/Button";
-import Form  from "../../subatoms/Form";
+import Button from '../../subatoms/Button';
+import Form from '../../subatoms/Form';
 
-import type { FormProps } from "../../subatoms/Form";
+import type { FormProps } from '../../subatoms/Form';
 
 const hasChildren = (
   children: React.ReactNode | React.ReactNode[],
@@ -22,13 +25,12 @@ const isSubChild = <C extends React.ReactNode>(
   tag: string
 ): child is C =>
   React.isValidElement<C>(child) &&
-  (typeof child?.type === "function"
+  (typeof child?.type === 'function'
     ? child?.type?.name === tag
     : String(child?.type).includes(tag));
 
-
 function SearchBarForm({
-  searchParamName = "filter",
+  searchParamName = 'filter',
   children,
   ...props
 }: FormProps & {
@@ -36,19 +38,16 @@ function SearchBarForm({
 }) {
   const changeSearchParamFilterValue =
     useSearchParamStateValueUpdate(searchParamName);
-  const onSubmit = useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
+  const onSubmit = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-      const formData = new FormData(event.currentTarget);
-      const filterData = formData.get(searchParamName);
+    const formData = new FormData(event.currentTarget);
+    const filterData = formData.get(searchParamName);
 
-      if (typeof filterData === "string") {
-        changeSearchParamFilterValue(filterData);
-      }
-    },
-    []
-  );
+    if (typeof filterData === 'string') {
+      changeSearchParamFilterValue(filterData);
+    }
+  }, []);
 
   return (
     <Form {...props} onSubmit={onSubmit} role="search">
@@ -58,23 +57,23 @@ function SearchBarForm({
 }
 
 function SearchBarControls({
-  searchParamName = "filter",
-  wrapperClassName = "",
-  textBoxClassName = "",
-  buttonClassName = "",
-  textBoxPlaceholder = "Search...",
-  textBoxType = "text",
+  searchParamName = 'filter',
+  wrapperClassName = '',
+  textBoxClassName = '',
+  buttonClassName = '',
+  textBoxPlaceholder = 'Search...',
+  textBoxType = 'text',
   isBusy: isParentFormSubmitting,
   children,
   ...props
-}: React.ComponentPropsWithRef<"div"> & {
-  isBusy: boolean,
-  searchParamName?: string,
-  wrapperClassName?: string,
-  textBoxClassName?: string,
+}: React.ComponentPropsWithRef<'div'> & {
+  isBusy: boolean;
+  searchParamName?: string;
+  wrapperClassName?: string;
+  textBoxClassName?: string;
   buttonClassName?: string;
-  textBoxPlaceholder?: string,
-  textBoxType?: string,
+  textBoxPlaceholder?: string;
+  textBoxType?: string;
 }) {
   const [stateValue] = useSearchParamStateValue(searchParamName);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -83,11 +82,15 @@ function SearchBarControls({
     return stateValue[searchParamName];
   }, [stateValue, searchParamName]);
   const canSetButtonDisabled = useMemo(() => {
-    return inputRef.current !== null && inputRef.current.value !== "";
+    return inputRef.current !== null && inputRef.current.value !== '';
   }, [inputRef.current]);
 
   return (
-    <div {...props} key={searchParamValue !== "" ? searchParamValue : "default"} role="region">
+    <div
+      {...props}
+      key={searchParamValue !== '' ? searchParamValue : 'default'}
+      role="region"
+    >
       <fieldset role="group" className={wrapperClassName}>
         <input
           name={searchParamName}
@@ -107,7 +110,7 @@ function SearchBarControls({
           disabled={canSetButtonDisabled ? isParentFormSubmitting : false}
           aria-busy={isParentFormSubmitting}
           className={buttonClassName}
-          type={"submit"}
+          type={'submit'}
         >
           {children}
         </Button>
@@ -123,7 +126,6 @@ function SearchBarControls({
 }
 
 SearchBarForm.Controls = SearchBarControls;
-
 
 /*
 <SearchBarForm searchParamName={"pager"}>

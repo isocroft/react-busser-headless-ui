@@ -1,5 +1,5 @@
-import React from "react";
-import type { MutableRefObject } from "react";
+import React from 'react';
+import type { MutableRefObject } from 'react';
 
 /* Shadows the global so the file type-checks without package: `@types/node`. */
 declare const process: {
@@ -8,6 +8,15 @@ declare const process: {
     [key: string]: string | undefined;
   };
 };
+
+function isGlobalDefined(name: string): boolean {
+  if (typeof globalThis === 'undefined') return false;
+  try {
+    return (globalThis as unknown as Record<string, unknown>)[name] != null;
+  } catch {
+    return false; // e.g. a throwing getter on a locked-down global
+  }
+}
 
 /**
  * @typedef {Object} ReactAppContextOption
@@ -18,7 +27,7 @@ declare const process: {
  * isCreateReactApp_Context:
  *
  *
- * @param {ReactAppContextOption} 
+ * @param {ReactAppContextOption}
  *
  * @returns {Boolean}
  */
@@ -26,9 +35,9 @@ const isCreateReactApp_Context = ({ noStrictEnvCheck = false }) => {
   const hasCRAEnvVarPrefix = (noStrictCheck = false) =>
     Boolean(
       noStrictCheck ||
-        (!("env" in import.meta) &&
+        (!('env' in import.meta) &&
           Object.keys(process.env).filter((envKey) =>
-            envKey.startsWith("REACT_APP_")
+            envKey.startsWith('REACT_APP_')
           ).length)
     );
   /* @NOTE: Create-React-App is deprecated and out-of-commision however, it may still be necessary to check envs for its' usage */
@@ -37,7 +46,7 @@ const isCreateReactApp_Context = ({ noStrictEnvCheck = false }) => {
   return (
     Boolean(import.meta) &&
     process &&
-    "env" in process &&
+    'env' in process &&
     Boolean(process.env.NODE_ENV) &&
     hasCRAEnvVarPrefix(noStrictEnvCheck)
   );
@@ -55,14 +64,14 @@ const isViteApp_Context = () => {
   const hasViteEnvVarPrefix = () =>
     Boolean(
       Object.keys(import.meta.env).filter((envKey) =>
-        envKey.startsWith("VITE_")
+        envKey.startsWith('VITE_')
       ).length
     );
   /* @NOTE: Ensuring that Vite is properly setup with well-prefixed env vars */
   /* @CHECK: https://www.reddit.com/r/reactjs/comments/1e0wye1/conditionally_use_processenv_or_importmetaenv/ */
   return (
     Boolean(import.meta) &&
-    "env" in import.meta &&
+    'env' in import.meta &&
     Boolean(import.meta.env.MODE) &&
     hasViteEnvVarPrefix()
   );
@@ -72,23 +81,21 @@ const isViteApp_Context = () => {
  * isJestEnv_Capable:
  *
  *
- * @param {ReactAppContextOption} 
+ * @param {ReactAppContextOption}
  *
  * @returns {Boolean}
  */
 const isJestEnv_Capable = ({ noStrictEnvCheck = true }) => {
   const hasJestGlobalDefined =
-    "jest" in global &&
-    typeof global["jest"] !== "undefined" &&
-    global["jest"] !== null;
+    'jest' in globalThis ||
+    /* @ts-ignore */
+    typeof jest !== 'undefined';
   const hasJestExpectDefined =
-    "expect" in global &&
-    typeof global["expect"] !== "undefined" &&
-    global["expect"] !== null;
+    'expect' in globalThis && isGlobalDefined('expect');
 
   return (
     isCreateReactApp_Context({ noStrictEnvCheck }) &&
-    process.env.NODE_ENV === "test" &&
+    process.env.NODE_ENV === 'test' &&
     hasJestExpectDefined &&
     hasJestGlobalDefined
   );
@@ -104,7 +111,7 @@ const isJestEnv_Capable = ({ noStrictEnvCheck = true }) => {
  */
 const isVitestEnv_Capable = () => {
   return (
-    (isViteApp_Context() || (process && "env" in process)) &&
+    (isViteApp_Context() || (process && 'env' in process)) &&
     (process.env.VITEST || import.meta.env.VITEST)
   );
 };
@@ -122,7 +129,7 @@ const isDOMElementOverflowing = (element: HTMLElement): boolean => {
       `isDOMElementOverflowing(${element}): argument 1 is not a DOM element`
     );
   }
-  
+
   const hasHorizontalOverflow = element.scrollWidth > element.clientWidth;
   const hasVerticalOverflow = element.scrollHeight > element.clientHeight;
 
@@ -139,10 +146,9 @@ const isDOMElementOverflowing = (element: HTMLElement): boolean => {
 const isElementOverflowingParent = (element: HTMLElement) => {
   if (!element || !(element instanceof window.HTMLElement)) {
     throw new TypeError(`
-      isElementOverflowingParent(${element}): argument 1 is not a DOM element`
-    );
+      isElementOverflowingParent(${element}): argument 1 is not a DOM element`);
   }
-  
+
   const parent = element.parentElement;
   if (!parent) return false;
 
@@ -158,14 +164,15 @@ const isElementOverflowingParent = (element: HTMLElement) => {
   );
 };
 
-export const IS_TEST_ENV = isCreateReactApp_Context({ noStrictEnvCheck: false }) 
-  && (isJestEnv_Capable({ noStrictEnvCheck: false }) || isVitestEnv_Capable())
-    ? process.env.NODE_ENV === "test"
-    : import.meta.env.MODE === "test" || Boolean(import.meta.env.VITEST);
-export const IS_DEV_ENV = isCreateReactApp_Context({ noStrictEnvCheck: false }) 
-  ? process.env.NODE_ENV !== "production"
-  : isViteApp_Context() 
-    ? import.meta.env.DEV 
+export const IS_TEST_ENV =
+  isCreateReactApp_Context({ noStrictEnvCheck: false }) &&
+  (isJestEnv_Capable({ noStrictEnvCheck: false }) || isVitestEnv_Capable())
+    ? process.env.NODE_ENV === 'test'
+    : import.meta.env.MODE === 'test' || Boolean(import.meta.env.VITEST);
+export const IS_DEV_ENV = isCreateReactApp_Context({ noStrictEnvCheck: false })
+  ? process.env.NODE_ENV !== 'production'
+  : isViteApp_Context()
+    ? import.meta.env.DEV
     : false;
 
 /* 
@@ -211,39 +218,12 @@ export type PaginatorRenderProps = {
 };
 
 export const PAGINATOR_EVENTS = {
-  prev: "prev:page-trigger",
-  next: "next:page-trigger",
-  prevSpan: "prev_span_page-trigger",
-  nextSpan: "next_span_page-trigger",
-  current: "curr:page-trigger",
+  prev: 'prev:page-trigger',
+  next: 'next:page-trigger',
+  prevSpan: 'prev_span_page-trigger',
+  nextSpan: 'next_span_page-trigger',
+  current: 'curr:page-trigger',
 } as const;
-
-/**
- * toClassNameTokens:
- *
- *
- *
- *
- *
- * @param {=String} className 
- * 
- * @returns {Array.<String>}
- */
-const toClassNameTokens = (className?: string): string[] => {
-  /* 
-    @HINT:
-
-    Splits a className string into unique tokens. `accordion_Open` is owned
-    by the accordion itself, so a consumer can never add or remove it.
-  */
-  return Array.from(
-    new Set(
-      (className || "")
-        .split(/\s+/)
-        .filter((token) => token !== "" && token !== TOGGLE_CLASSNAME)
-    )
-  );
-};
 
 /**
  * composeClassesModule:
@@ -256,8 +236,10 @@ const toClassNameTokens = (className?: string): string[] => {
  *
  * @returns {String}
  */
- export const composeClassesModule = (...styles: Array<string | false | null | undefined>): string => {
-  return Array.from(new Set(styles.filter(Boolean).join(" "))).join(" ");
+export const composeClassesModule = (
+  ...styles: Array<string | false | null | undefined>
+): string => {
+  return Array.from(new Set(styles.filter(Boolean).join(' '))).join(' ');
 };
 
 /**
@@ -307,7 +289,7 @@ const getPageSliceSpan = (
  * calculateRange:
  *
  *
- * 
+ *
  *
  * @param {Number} fromIndex -
  * @param {Number} toIndex -
@@ -357,14 +339,16 @@ const getPageSlidingSpan = (
  *
  *
  *
- * @param {*} value - 
- * @param {Number} fallback - 
+ * @param {*} value -
+ * @param {Number} fallback -
  *
  * @returns {Number}
  */
 export const toPositiveInteger = (value: unknown, fallback: number): number => {
-  if (typeof fallback !== "number") {
-    throw new TypeError(`toPositiveInteger(${value}): argument 2 is not a number`)
+  if (typeof fallback !== 'number') {
+    throw new TypeError(
+      `toPositiveInteger(${value}): argument 2 is not a number`
+    );
   }
   const asNumber = Number(value);
   return Number.isFinite(asNumber) && Math.trunc(asNumber) >= 1
@@ -541,7 +525,7 @@ export const buildPaginatorRenderProps = ({
     pageNumbers,
     canUseURLState,
     pageEventPrefix,
-    pageSearchParamName: canUseURLState ? pageSearchParamName : "",
+    pageSearchParamName: canUseURLState ? pageSearchParamName : '',
     /*
         @NOTE:
           
@@ -558,12 +542,12 @@ export const buildPaginatorRenderProps = ({
 
 /**
  * sprintf:
- * 
+ *
  * Like `fmt.Sprintf` with Go-like error reporting.
- * 
+ *
  * @param {String} format -
- * @param {Array.<*>} args - 
- * 
+ * @param {Array.<*>} args -
+ *
  * @throws {TypeError}
  * @returns {String}
  */
@@ -571,8 +555,8 @@ export const sprintf = (format: string, ...args: unknown[]) => {
   let argIndex = 0;
   const usedArgs = new Array(args.length).fill(false);
 
-  if (typeof format !== "string") {
-    throw new TypeError("sprinf(...): argument 1 is not a string");
+  if (typeof format !== 'string') {
+    throw new TypeError('sprinf(...): argument 1 is not a string');
   }
 
   const result = format.replace(/%([%dsvx])/g, (match, verb) => {
@@ -590,7 +574,11 @@ export const sprintf = (format: string, ...args: unknown[]) => {
 
     // Type checking for %d (signed decimal number)
     if (verb === 'd') {
-      if (Number.isNaN(arg) || typeof arg !== 'number' || !Number.isInteger(arg)) {
+      if (
+        Number.isNaN(arg) ||
+        typeof arg !== 'number' ||
+        !Number.isInteger(arg)
+      ) {
         return `%!${verb}(${typeof arg}=${arg})`;
       }
       return arg.toString();
@@ -600,10 +588,12 @@ export const sprintf = (format: string, ...args: unknown[]) => {
     if (verb === 's' || verb === 'v') {
       return String(arg);
     }
-    
+
     // Hexadecimal formatting for %x
     if (verb === 'x') {
-      return typeof arg === 'number' ? arg.toString(16) : `%!${verb}(${typeof arg}=${arg})`;
+      return typeof arg === 'number'
+        ? arg.toString(16)
+        : `%!${verb}(${typeof arg}=${arg})`;
     }
 
     return match; // Fallback for unsupported verbs
@@ -627,10 +617,10 @@ export const sprintf = (format: string, ...args: unknown[]) => {
  *
  *
  *
- * 
+ *
  * @param {React.ReactNode} children -
  * @param {Number} count -
- * 
+ *
  * @returns {Boolean}
  */
 export const hasChildren = (
@@ -649,15 +639,15 @@ export const hasChildren = (
  *
  *
  *
- * 
- * @param {React.ReactNode} children - 
- * 
+ *
+ * @param {React.ReactNode} children -
+ *
  * @returns {Boolean}
  */
 export const hasRenderableChildren = (
   children: React.ReactNode | Function
 ): boolean => {
-  if (typeof children === "function") {
+  if (typeof children === 'function') {
     return true;
   }
   return React.Children.count(children as React.ReactNode) > 0;
@@ -673,7 +663,7 @@ export const hasRenderableChildren = (
  *
  * @returns {Array.<React.ReactNode>}
  */
-const getChildrenOfType = <P>(
+export const getChildrenOfType = <P>(
   children: React.ReactNode,
   type: React.ComponentType<P>
 ) => {
@@ -689,21 +679,20 @@ const getChildrenOfType = <P>(
  *
  *
  *
- * 
+ *
  * @param {React.ReactNode} child -
  * @param {String} tag -
- * 
+ *
  * @returns {Boolean}
  */
- export const isSubChild = <C extends React.ReactNode>(
-    child: C,
-    tag: string
-  ): child is C =>
-    React.isValidElement<C>(child) &&
-    (typeof child?.type === "function"
-      ? child?.type?.name === tag
-      : String(child?.type).includes(tag));
-
+export const isSubChild = <C extends React.ReactNode>(
+  child: C,
+  tag: string
+): child is C =>
+  React.isValidElement<C>(child) &&
+  (typeof child?.type === 'function'
+    ? child?.type?.name === tag
+    : String(child?.type).includes(tag));
 
 /**
  * @ignore

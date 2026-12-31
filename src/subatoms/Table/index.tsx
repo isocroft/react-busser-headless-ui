@@ -1,19 +1,17 @@
-import React, {
-  createContext,
-  forwardRef,
-  useContext,
-  useRef,
-} from "react";
+import React, { createContext, forwardRef, useContext, useRef } from 'react';
 
-import { composeClassesModule } from "../../_shared/helpers";
-import { useIsomorphicLayoutEffect, useMergedRef, useSharedStyle } from "../../_shared/hooks";
+import { composeClassesModule } from '../../_shared/helpers';
+import {
+  useIsomorphicLayoutEffect,
+  useMergedRef,
+  useSharedStyle,
+} from '../../_shared/hooks';
 
-
-const STYLESHEET_ID = "react-busser-headless-ui_table";
+const STYLESHEET_ID = 'react-busser-headless-ui_table';
 
 /**
  * @INFO:
- * 
+ *
  * Base styles: horizontal scrolling + sticky columns for the wide layout.
  * Everything visual is exposed through CSS custom properties so consumers can
  * theme the table without fighting specificity.
@@ -90,15 +88,15 @@ const BASE_CSS = `
  */
 const stackedRules = (scope: string) => {
   /** Expand `<scope> > (tbody|tfoot) > tr <tail>` without relying on :is(). */
-  const rows = (tail = "") =>
-    ["tbody", "tfoot"].map((s) => `${scope} > ${s} > tr${tail}`).join(",\n  ");
+  const rows = (tail = '') =>
+    ['tbody', 'tfoot'].map((s) => `${scope} > ${s} > tr${tail}`).join(',\n  ');
   /** Expand `<scope> > (tbody|tfoot) > tr > (td|th)<suffix>`. */
-  const cells = (suffix = "") =>
-    ["tbody", "tfoot"]
+  const cells = (suffix = '') =>
+    ['tbody', 'tfoot']
       .flatMap((s) =>
-        ["td", "th"].map((c) => `${scope} > ${s} > tr > ${c}${suffix}`)
+        ['td', 'th'].map((c) => `${scope} > ${s} > tr > ${c}${suffix}`)
       )
-      .join(",\n  ");
+      .join(',\n  ');
 
   return `
   ${scope},
@@ -168,7 +166,7 @@ const stackedRules = (scope: string) => {
   }
  
   /* A label with no value next to it is just noise. */
-  ${cells(":empty")} {
+  ${cells(':empty')} {
     display: none;
   }
  
@@ -205,7 +203,7 @@ const stackedCss = (breakpoint: number) => {
 };
 
 /* @HINT: Automatic row cell labeling from headers */
-const AUTO_FLAG = "data-label-auto";
+const AUTO_FLAG = 'data-label-auto';
 
 function syncCellLabels(table: HTMLTableElement) {
   const headerRow = table.tHead?.rows[table.tHead.rows.length - 1];
@@ -215,10 +213,10 @@ function syncCellLabels(table: HTMLTableElement) {
   const labels: string[] = [];
   Array.from(headerRow.cells).forEach((cell) => {
     const text =
-      cell.getAttribute("data-label") ??
-      cell.getAttribute("aria-label") ??
+      cell.getAttribute('data-label') ??
+      cell.getAttribute('aria-label') ??
       cell.textContent?.trim() ??
-      "";
+      '';
     for (let i = 0; i < Math.max(1, cell.colSpan); i++) labels.push(text);
   });
 
@@ -231,13 +229,13 @@ function syncCellLabels(table: HTMLTableElement) {
       let col = 0;
       Array.from(row.cells).forEach((cell) => {
         const userProvided =
-          cell.hasAttribute("data-label") && !cell.hasAttribute(AUTO_FLAG);
+          cell.hasAttribute('data-label') && !cell.hasAttribute(AUTO_FLAG);
         if (!userProvided) {
-          const label = labels[col] ?? "";
-          if (cell.getAttribute("data-label") !== label) {
-            cell.setAttribute("data-label", label);
+          const label = labels[col] ?? '';
+          if (cell.getAttribute('data-label') !== label) {
+            cell.setAttribute('data-label', label);
           }
-          cell.setAttribute(AUTO_FLAG, "");
+          cell.setAttribute(AUTO_FLAG, '');
         }
         col += Math.max(1, cell.colSpan);
       });
@@ -245,8 +243,8 @@ function syncCellLabels(table: HTMLTableElement) {
   });
 }
 
-type Section = "head" | "body" | "foot";
-const SectionContext = createContext<Section>("body");
+type Section = 'head' | 'body' | 'foot';
+const SectionContext = createContext<Section>('body');
 
 type TableOwnProps = {
   /**
@@ -261,15 +259,15 @@ type TableOwnProps = {
   wrapperClassName?: string;
 };
 
-type TableProps = React.ComponentPropsWithoutRef<"table"> & TableOwnProps;
+type TableProps = React.ComponentPropsWithoutRef<'table'> & TableOwnProps;
 
 const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
   {
     children,
-    className = "",
+    className = '',
     stackBelow = 560,
     autoLabel = true,
-    wrapperClassName = "",
+    wrapperClassName = '',
     ...props
   },
   forwardedRef
@@ -279,12 +277,12 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
 
   useSharedStyle(STYLESHEET_ID, BASE_CSS);
   const breakpoint =
-    typeof stackBelow === "number" && stackBelow > 0
+    typeof stackBelow === 'number' && stackBelow > 0
       ? Math.round(stackBelow)
       : 0;
   useSharedStyle(
     breakpoint ? `${STYLESHEET_ID}-${breakpoint}` : `${STYLESHEET_ID}-none`,
-    breakpoint ? stackedCss(breakpoint) : ""
+    breakpoint ? stackedCss(breakpoint) : ''
   );
 
   useIsomorphicLayoutEffect(() => {
@@ -292,12 +290,12 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
     if (!autoLabel || !table) return;
 
     syncCellLabels(table);
-    /** 
+    /**
      * @INFO:
-     * 
+     *
      * Re-sync when rows/cells/text change. Attributes are NOT observed, so
      * our own `.setAttribute(...)` calls can't cause an infinite loop.
-     */ 
+     */
     const observer = new MutationObserver(() => syncCellLabels(table));
     observer.observe(table, {
       childList: true,
@@ -309,7 +307,10 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
 
   return (
     <div
-      className={composeClassesModule("data-box-table-wrapper", wrapperClassName) || undefined}
+      className={
+        composeClassesModule('data-box-table-wrapper', wrapperClassName) ||
+        undefined
+      }
       data-stack-below={breakpoint || undefined}
     >
       {/* Explicit roles: changing a table's `display` (stacked layout)
@@ -318,7 +319,9 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
         role="table"
         {...props}
         ref={ref}
-        className={composeClassesModule("data-box-table", className) || undefined}
+        className={
+          composeClassesModule('data-box-table', className) || undefined
+        }
       >
         {children}
       </table>
@@ -328,11 +331,11 @@ const TableRoot = forwardRef<HTMLTableElement, TableProps>(function Table(
 
 const Caption = forwardRef<
   HTMLTableCaptionElement,
-  React.ComponentPropsWithoutRef<"caption"> & {
+  React.ComponentPropsWithoutRef<'caption'> & {
     /** @deprecated pass children instead */
     captionText?: string;
   }
->(function Caption({ captionText = "", children, ...props }, ref) {
+>(function Caption({ captionText = '', children, ...props }, ref) {
   return (
     <caption {...props} ref={ref}>
       {children ?? captionText}
@@ -342,7 +345,7 @@ const Caption = forwardRef<
 
 const Header = forwardRef<
   HTMLTableSectionElement,
-  React.ComponentPropsWithoutRef<"thead">
+  React.ComponentPropsWithoutRef<'thead'>
 >(function Header({ children, ...props }, ref) {
   return (
     <SectionContext.Provider value="head">
@@ -355,7 +358,7 @@ const Header = forwardRef<
 
 const Content = forwardRef<
   HTMLTableSectionElement,
-  React.ComponentPropsWithoutRef<"tbody">
+  React.ComponentPropsWithoutRef<'tbody'>
 >(function Content({ children, ...props }, ref) {
   return (
     <SectionContext.Provider value="body">
@@ -368,7 +371,7 @@ const Content = forwardRef<
 
 const Footer = forwardRef<
   HTMLTableSectionElement,
-  React.ComponentPropsWithoutRef<"tfoot">
+  React.ComponentPropsWithoutRef<'tfoot'>
 >(function Footer({ children, ...props }, ref) {
   return (
     <SectionContext.Provider value="foot">
@@ -381,7 +384,7 @@ const Footer = forwardRef<
 
 const Row = forwardRef<
   HTMLTableRowElement,
-  React.ComponentPropsWithoutRef<"tr">
+  React.ComponentPropsWithoutRef<'tr'>
 >(function Row({ children, ...props }, ref) {
   return (
     <tr role="row" {...props} ref={ref}>
@@ -390,19 +393,18 @@ const Row = forwardRef<
   );
 });
 
-
 type PolymorphicProps<E extends React.ElementType, P> = P & {
   /* @HINT: Element or component to render instead of the default cell. */
   as?: E;
-} & Omit<React.ComponentPropsWithRef<E>, keyof P | "as">;
+} & Omit<React.ComponentPropsWithRef<E>, keyof P | 'as'>;
 
 type PolymorphicComponent<D extends React.ElementType, P> = (<
-  E extends React.ElementType = D
+  E extends React.ElementType = D,
 >(
   props: PolymorphicProps<E, P>
 ) => React.ReactElement | null) & { displayName?: string };
 
-type StickySide = "left" | "right";
+type StickySide = 'left' | 'right';
 
 type CellOwnProps = {
   /* @HINT: Pin the cell while the table scrolls horizontally (wide layout only). */
@@ -413,7 +415,7 @@ type CellOwnProps = {
 
 type TitleColumnOwnProps = CellOwnProps & {
   /* @HINT: Defaults to "col" inside Table.Header and "row" elsewhere. */
-  scope?: "col" | "row" | "colgroup" | "rowgroup";
+  scope?: 'col' | 'row' | 'colgroup' | 'rowgroup';
 };
 
 type ContentColumnOwnProps = CellOwnProps & {
@@ -422,12 +424,12 @@ type ContentColumnOwnProps = CellOwnProps & {
 };
 
 const stickyClasses = (sticky?: StickySide) => {
-  return sticky 
-  ? composeClassesModule(
-      "table-sticky-col",
-      sticky === "right" && "table-sticky-col-right"
-    )
-  : "";
+  return sticky
+    ? composeClassesModule(
+        'table-sticky-col',
+        sticky === 'right' && 'table-sticky-col-right'
+      )
+    : '';
 };
 
 const TitleColumn = forwardRef(function TitleColumn(
@@ -442,22 +444,24 @@ const TitleColumn = forwardRef(function TitleColumn(
   ref: React.Ref<Element>
 ) {
   const section = useContext(SectionContext);
-  const Component = as ?? "th";
-  const resolvedScope = scope ?? (section === "head" ? "col" : "row");
+  const Component = as ?? 'th';
+  const resolvedScope = scope ?? (section === 'head' ? 'col' : 'row');
 
   return (
     <Component
-      role={resolvedScope.startsWith("col") ? "columnheader" : "rowheader"}
+      role={resolvedScope.startsWith('col') ? 'columnheader' : 'rowheader'}
       /* @OTE: The `scope` is only valid on a real <th> tag/JSX. */
-      {...(Component === "th" ? { scope: resolvedScope } : {})}
+      {...(Component === 'th' ? { scope: resolvedScope } : {})}
       {...props}
       ref={ref}
-      className={composeClassesModule(stickyClasses(sticky), className) || undefined}
+      className={
+        composeClassesModule(stickyClasses(sticky), className) || undefined
+      }
     >
       {children}
     </Component>
   );
-}) as PolymorphicComponent<"th", TitleColumnOwnProps>;
+}) as PolymorphicComponent<'th', TitleColumnOwnProps>;
 
 const ContentColumn = forwardRef(function ContentColumn(
   {
@@ -470,32 +474,34 @@ const ContentColumn = forwardRef(function ContentColumn(
   }: PolymorphicProps<React.ElementType, ContentColumnOwnProps>,
   ref: React.Ref<Element>
 ) {
-  const Component = as ?? "td";
+  const Component = as ?? 'td';
 
   return (
     <Component
       role="cell"
-      {...(label !== undefined ? { "data-label": label } : {})}
+      {...(label !== undefined ? { 'data-label': label } : {})}
       {...props}
       ref={ref}
-      className={composeClassesModule(stickyClasses(sticky), className) || undefined}
+      className={
+        composeClassesModule(stickyClasses(sticky), className) || undefined
+      }
     >
       {children}
     </Component>
   );
-}) as PolymorphicComponent<"td", ContentColumnOwnProps>;
+}) as PolymorphicComponent<'td', ContentColumnOwnProps>;
 
-TitleColumn.displayName = "Table.TitleColumn";
-ContentColumn.displayName = "Table.ContentColumn";
+TitleColumn.displayName = 'Table.TitleColumn';
+ContentColumn.displayName = 'Table.ContentColumn';
 
 type TableCaptionProps = React.ComponentProps<typeof Caption>;
 type TableHeaderProps = React.ComponentProps<typeof Header>;
 type TableContentProps = React.ComponentProps<typeof Content>;
 type TableFooterProps = React.ComponentProps<typeof Footer>;
 type TableRowProps = React.ComponentProps<typeof Row>;
-type TableTitleColumnProps<E extends React.ElementType = "th"> =
+type TableTitleColumnProps<E extends React.ElementType = 'th'> =
   PolymorphicProps<E, TitleColumnOwnProps>;
-type TableContentColumnProps<E extends React.ElementType = "td"> =
+type TableContentColumnProps<E extends React.ElementType = 'td'> =
   PolymorphicProps<E, ContentColumnOwnProps>;
 
 export type {

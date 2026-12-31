@@ -1,30 +1,33 @@
-import { useState, useRef, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useEffectCallback } from "react-busser";
+import { useState, useRef, useEffect } from 'react';
+/* @NOTE: `useSearchParams(...)` is only defined in React-Router v6 not v5 */
+//import { useSearchParams } from "react-router-dom";
+import { useEffectCallback } from 'react-busser';
 
 import {
   flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   useReactTable,
-} from "@tanstack/react-table";
+} from '@tanstack/react-table';
 
-import type { /*RefObject,*/ MutableRefObject } from "react";
-import type { ColumnDef, PaginationState, Table } from "@tanstack/react-table";
-import type { 
+import type { /*RefObject,*/ MutableRefObject } from 'react';
+import type { ColumnDef, PaginationState, Table } from '@tanstack/react-table';
+import type {
   CurrentPageTriggerDetail,
-  PaginatorEventHandlers, 
-  PaginatorRenderProps, 
-  PaginatorTriggerCallbacks
-} from "../../_shared/helpers";
+  PaginatorEventHandlers,
+  PaginatorRenderProps,
+  PaginatorTriggerCallbacks,
+} from '../../../_shared/helpers';
+
+import { useGenericId, useSearchParams } from '../../../_shared/hooks';
 
 import {
   buildPaginatorRenderProps,
   toPositiveInteger,
   clampIndex,
   getVisiblePageWindow,
-  PAGINATOR_EVENTS
-} from "../_shared/helpers";
+  PAGINATOR_EVENTS,
+} from '../../../_shared/helpers';
 
 /* @INFO: re-exported so callers rendering the table need one import, not two */
 export { flexRender };
@@ -43,11 +46,11 @@ export type DataScopedPaginatorOptions<D extends Record<string, unknown>> = {
 
 /**
  * @typedef {Object} PaginatorEventHandlers
- * @property {Function} onPrev - 
- * @property {Function} onNext - 
- * @property {Function} onPrevSpan - 
- * @property {Function} onNextSpan - 
- * @property {(page:Number) => void} onCurrentPage - 
+ * @property {Function} onPrev -
+ * @property {Function} onNext -
+ * @property {Function} onPrevSpan -
+ * @property {Function} onNextSpan -
+ * @property {(page:Number) => void} onCurrentPage -
  */
 
 /**
@@ -56,15 +59,15 @@ export type DataScopedPaginatorOptions<D extends Record<string, unknown>> = {
  * Subscribes the wrapper node to the paginator's custom events.
  * Every handler must be referentially stable — pass callbacks created with
  * `useEffectCallback(..., { immutableRef: true })`.
- * 
- * @param {React.MutableRefObject} domRef - 
+ *
+ * @param {React.MutableRefObject} domRef -
  * @param {PaginatorEventHandlers} handlers -
  * @param {String} eventNamePrefix -
- * 
+ *
  * @returns {void}
  */
 const usePaginatorEventBridge = (
-  domRef: /*RefObject<HTMLElement | null>*/MutableRefObject<HTMLElement | null>,
+  domRef: /*RefObject<HTMLElement | null>*/ MutableRefObject<HTMLElement | null>,
   handlers: PaginatorEventHandlers,
   eventNamePrefix: string
 ) => {
@@ -86,18 +89,58 @@ const usePaginatorEventBridge = (
       onCurrentPage(Number(detail.page));
     };
 
-    node.addEventListener(eventNamePrefix+PAGINATOR_EVENTS.prev, handlePrev, false);
-    node.addEventListener(eventNamePrefix+PAGINATOR_EVENTS.next, handleNext, false);
-    node.addEventListener(eventNamePrefix+PAGINATOR_EVENTS.prevSpan, handlePrevSpan, false);
-    node.addEventListener(eventNamePrefix+PAGINATOR_EVENTS.nextSpan, handleNextSpan, false);
-    node.addEventListener(eventNamePrefix+PAGINATOR_EVENTS.current, handleCurrent, false);
+    node.addEventListener(
+      eventNamePrefix + PAGINATOR_EVENTS.prev,
+      handlePrev,
+      false
+    );
+    node.addEventListener(
+      eventNamePrefix + PAGINATOR_EVENTS.next,
+      handleNext,
+      false
+    );
+    node.addEventListener(
+      eventNamePrefix + PAGINATOR_EVENTS.prevSpan,
+      handlePrevSpan,
+      false
+    );
+    node.addEventListener(
+      eventNamePrefix + PAGINATOR_EVENTS.nextSpan,
+      handleNextSpan,
+      false
+    );
+    node.addEventListener(
+      eventNamePrefix + PAGINATOR_EVENTS.current,
+      handleCurrent,
+      false
+    );
 
     return () => {
-      node.removeEventListener(eventNamePrefix+PAGINATOR_EVENTS.prev, handlePrev, false);
-      node.removeEventListener(eventNamePrefix+PAGINATOR_EVENTS.next, handleNext, false);
-      node.removeEventListener(eventNamePrefix+PAGINATOR_EVENTS.prevSpan, handlePrevSpan, false);
-      node.removeEventListener(eventNamePrefix+PAGINATOR_EVENTS.nextSpan, handleNextSpan, false);
-      node.removeEventListener(eventNamePrefix+PAGINATOR_EVENTS.current, handleCurrent, false);
+      node.removeEventListener(
+        eventNamePrefix + PAGINATOR_EVENTS.prev,
+        handlePrev,
+        false
+      );
+      node.removeEventListener(
+        eventNamePrefix + PAGINATOR_EVENTS.next,
+        handleNext,
+        false
+      );
+      node.removeEventListener(
+        eventNamePrefix + PAGINATOR_EVENTS.prevSpan,
+        handlePrevSpan,
+        false
+      );
+      node.removeEventListener(
+        eventNamePrefix + PAGINATOR_EVENTS.nextSpan,
+        handleNextSpan,
+        false
+      );
+      node.removeEventListener(
+        eventNamePrefix + PAGINATOR_EVENTS.current,
+        handleCurrent,
+        false
+      );
     };
   }, [onPrev, onNext, onPrevSpan, onNextSpan, onCurrentPage]);
 };
@@ -106,18 +149,20 @@ const usePaginatorEventBridge = (
  * usePageSearchParam:
  *
  * Reads and writes the current page through `react-router`.
- * 
+ *
  * @param {String} pageSearchParamName -
  * @param {Number} initialCurrentPage -
- * 
+ *
  * @returns {Object}
  */
-const usePageSearchParam = (pageSearchParamName: string, initialCurrentPage: number) => {
-  
+const usePageSearchParam = (
+  pageSearchParamName: string,
+  initialCurrentPage: number
+) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canUseURLState =
-    typeof pageSearchParamName === "string" && pageSearchParamName.length > 0;
+    typeof pageSearchParamName === 'string' && pageSearchParamName.length > 0;
 
   const rawURLPage = canUseURLState
     ? Number(searchParams.get(pageSearchParamName))
@@ -137,7 +182,8 @@ const usePageSearchParam = (pageSearchParamName: string, initialCurrentPage: num
     
     Local state is the fallback and will be initialized via `initialCurrentPage`.
   */
-  const rawPageIndex = canUseURLState && urlPageIsUsable ? rawURLPage - 1 : initialCurrentPage;
+  const rawPageIndex =
+    canUseURLState && urlPageIsUsable ? rawURLPage - 1 : initialCurrentPage;
 
   const writePageIndexToURL = useEffectCallback(
     (pageIndex: number) => {
@@ -156,7 +202,7 @@ const usePageSearchParam = (pageSearchParamName: string, initialCurrentPage: num
     searchParams,
     canUseURLState,
     rawPageIndex,
-    writePageIndexToURL
+    writePageIndexToURL,
   } as const;
 };
 
@@ -183,7 +229,7 @@ export const useRenderScopedPaginatorProps = (
     totalPageCount: 0,
     pageSliceSpanActive: false,
     defaultPagesPerSlice: 10,
-    pageSearchParamName: "",
+    pageSearchParamName: '',
     ...options,
   };
   const $callbacks = {
@@ -193,19 +239,23 @@ export const useRenderScopedPaginatorProps = (
     ...callbacks,
   };
 
-  const totalPageCount = Math.max(toPositiveInteger($options.totalPageCount, 0), 0);
+  const totalPageCount = Math.max(
+    toPositiveInteger($options.totalPageCount, 0),
+    0
+  );
   const pageSliceSpanActive = Boolean($options.pageSliceSpanActive);
   const pagesPerSlice = toPositiveInteger($options.defaultPagesPerSlice, 10);
-  const initialCurrentPage = Math.max(toPositiveInteger($options.initialCurrentPage, 1) - 1, 0);
-  const pageSearchParamName = typeof $options.pageSearchParamName === "string"
-    ? $options.pageSearchParamName : "";
+  const initialCurrentPage = Math.max(
+    toPositiveInteger($options.initialCurrentPage, 1) - 1,
+    0
+  );
+  const pageSearchParamName =
+    typeof $options.pageSearchParamName === 'string'
+      ? $options.pageSearchParamName
+      : '';
 
-  const {
-    searchParams,
-    canUseURLState,
-    rawPageIndex,
-    writePageIndexToURL
-  } = usePageSearchParam(pageSearchParamName, initialCurrentPage);
+  const { searchParams, canUseURLState, rawPageIndex, writePageIndexToURL } =
+    usePageSearchParam(pageSearchParamName, initialCurrentPage);
 
   const [localPageIndex, setLocalPageIndex] = useState<number>(() => {
     /*
@@ -217,7 +267,7 @@ export const useRenderScopedPaginatorProps = (
 
       Always defaults to '0' if `initialCurrentPage` is not supplied.
     */
-    return rawPageIndex
+    return rawPageIndex;
   });
 
   const maxPageIndex = Math.max(totalPageCount - 1, 0);
@@ -228,7 +278,7 @@ export const useRenderScopedPaginatorProps = (
   const eventNamePrefix = useRef<string>(
     ((Math.random() / 0.95 + 1) * new Date().getTime())
       .toString(32)
-      .replace(/([.\d])+/g, "")
+      .replace(/([.\d])+/g, '')
   ).current;
 
   const commitPageIndex = useEffectCallback(
@@ -336,13 +386,17 @@ export const useRenderScopedPaginatorProps = (
     { immutableRef: true }
   );
 
-  usePaginatorEventBridge(domRef, {
-    onPrev,
-    onNext,
-    onPrevSpan,
-    onNextSpan,
-    onCurrentPage
-  }, eventNamePrefix);
+  usePaginatorEventBridge(
+    domRef,
+    {
+      onPrev,
+      onNext,
+      onPrevSpan,
+      onNextSpan,
+      onCurrentPage,
+    },
+    eventNamePrefix
+  );
 
   /*
     @NOTE:
@@ -388,7 +442,7 @@ export const useDataScopedPaginatorProps = <D extends Record<string, unknown>>(
     initialCurrentPage: 1,
     pageSliceSpanActive: false,
     defaultPagesPerSlice: 10,
-    pageSearchParamName: "",
+    pageSearchParamName: '',
     ...options,
   };
   const $callbacks = {
@@ -401,9 +455,9 @@ export const useDataScopedPaginatorProps = <D extends Record<string, unknown>>(
   const pageSliceSpanActive = Boolean($options.pageSliceSpanActive);
   const pagesPerSlice = toPositiveInteger($options.defaultPagesPerSlice, 10);
   const pageSearchParamName =
-    typeof $options.pageSearchParamName === "string"
+    typeof $options.pageSearchParamName === 'string'
       ? $options.pageSearchParamName
-      : "";
+      : '';
   const pageSize = toPositiveInteger($options.pageSize, 10);
 
   const { searchParams, canUseURLState, rawPageIndex, writePageIndexToURL } =
@@ -419,11 +473,11 @@ export const useDataScopedPaginatorProps = <D extends Record<string, unknown>>(
     columns: $options.columns,
     manualPagination: false,
     /*
-        @INFO:
-          
-        Left off so a data change does not silently yank the reader back to page
-        one and fight the URL. Out-of-range indices are clamped explicitly below.
-      */
+      @INFO:
+    
+      Left off so a data change does not silently yank the reader back to page
+      one and fight the URL. Out-of-range indices are clamped explicitly below.
+    */
     autoResetPageIndex: false,
     state: { pagination },
     onPaginationChange: setPagination,
@@ -437,11 +491,7 @@ export const useDataScopedPaginatorProps = <D extends Record<string, unknown>>(
   const currentPage = totalPageCount === 0 ? 0 : currentPageIndex + 1;
 
   const domRef = useRef<HTMLElement | null>(null);
-  const eventNamePrefix = useRef<string>(
-    ((Math.random() / 0.95 + 1) * new Date().getTime())
-      .toString(32)
-      .replace(/([.\d])+/g, "")
-  ).current;
+  const eventNamePrefix = useGenericId();
 
   const commitPageIndex = useEffectCallback(
     (nextIndex: number) => {
@@ -489,7 +539,7 @@ export const useDataScopedPaginatorProps = <D extends Record<string, unknown>>(
     totalPageCount,
     pagesPerSlice,
     pageSliceSpanActive,
-  });
+  }).pageNumbers;
 
   const onPrev = useEffectCallback(
     () => {

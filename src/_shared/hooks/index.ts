@@ -1,82 +1,91 @@
-import * as React from "react";
+import * as React from 'react';
 /* @NOTE: `useSearchParams(...)` is only defined in React-Router v6 not v5 */
 //import { useSearchParams } from "react-router-dom";
-import { useLocation, useHistory } from "react-router-dom";
-import { useEffectCallback, useBeforePageUnload } from "react-busser";
+import { useLocation, useHistory } from 'react-router-dom';
+import { useEffectCallback, useBeforePageUnload } from 'react-busser';
 
-import type { MutableRefObject } from "react";
-import type { CurrentPageTriggerDetail } from "../helpers";
+import type { MutableRefObject } from 'react';
+import type {
+  CurrentPageTriggerDetail,
+  PaginatorEventHandlers,
+} from '../helpers';
 
-import { IS_TEST_ENV, IS_DEV_ENV } from "../helpers";
+import { IS_TEST_ENV, IS_DEV_ENV, PAGINATOR_EVENTS } from '../helpers';
 
 export const canUseDOM =
-    typeof window !== "undefined" && typeof window.document !== "undefined";
+  typeof window !== 'undefined' && typeof window.document !== 'undefined';
 
 let styleUsage = null;
 
 /* @NOTE: `useSearchParams(...)` is only defined in React-Router v6 not v5 */
-const useSearchParams = (canReplace = false) => {
-  const pageLocation = useLocation()
-  const history = useHistory()
+export const useSearchParams = (canReplace = false) => {
+  const pageLocation = useLocation();
+  const history = useHistory();
   const searchParams = new URLSearchParams(
     pageLocation ? pageLocation.search : history.location.search
-  )
+  );
 
   const setURLSearchParams = (
-    newSearchParams: Record<string, string> | URLSearchParams | undefined | string | string[][],
+    newSearchParams:
+      | Record<string, string>
+      | URLSearchParams
+      | undefined
+      | string
+      | string[][],
     unloadPageOnNavigate = false
   ) => {
-    const nextSearchParams = new URLSearchParams(newSearchParams)
+    const nextSearchParams = new URLSearchParams(newSearchParams);
 
     const url = new URL(
       `${pageLocation.pathname}${nextSearchParams
         .toString()
         .replace(/^([^?]+)/, '?$1')}`,
       window.location.origin
-    )
+    );
 
     if (unloadPageOnNavigate) {
-      window.location.assign(url.href)
+      window.location.assign(url.href);
     } else {
       if (newSearchParams instanceof URLSearchParams) {
         history.replace(url.href.replace(window.location.origin, ''));
         return;
       }
       if (canReplace) {
-          history.replace(url.href.replace(window.location.origin, ''))
+        history.replace(url.href.replace(window.location.origin, ''));
       } else {
-        history.push(url.href.replace(window.location.origin, ''))
+        history.push(url.href.replace(window.location.origin, ''));
       }
     }
-  }
+  };
 
-  return [searchParams, setURLSearchParams] as const
+  return [searchParams, setURLSearchParams] as const;
 };
 
 /* @HINT: `useLayoutEffect(...)` warns during SSR; fall back to useEffect on the server. */
-export const useIsomorphicLayoutEffect = canUseDOM && typeof React.useLayoutEffect === "function"
-  ? React.useLayoutEffect
-  : React.useEffect;
-  
+export const useIsomorphicLayoutEffect =
+  canUseDOM && typeof React.useLayoutEffect === 'function'
+    ? React.useLayoutEffect
+    : React.useEffect;
+
 /* @HINT: Inject styles before layout when React supports it (React 18+). */
 const useStyleInsertionEffect: typeof React.useLayoutEffect =
   (React as unknown as { useInsertionEffect?: typeof React.useLayoutEffect })
     .useInsertionEffect ?? useIsomorphicLayoutEffect;
 
-/** 
+/**
  * useMergeRef:
- * 
+ *
  * Merge a local ref with a forwarded ref (object or callback).
- * 
+ *
  * @param {Array.<React.Ref<T> | undefined>} refs -
- * 
+ *
  * @returns {(node: T | null) => void}
  */
 function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>) {
   return React.useCallback(
     (node: T | null) => {
       refs.forEach((ref) => {
-        if (typeof ref === "function") ref(node);
+        if (typeof ref === 'function') ref(node);
         else if (ref) (ref as React.MutableRefObject<T | null>).current = node;
       });
     },
@@ -98,51 +107,51 @@ function useMergedRef<T>(...refs: Array<React.Ref<T> | undefined>) {
 
 /* eslint-disable-next-line @typescript-eslint/no-unsafe-function-type */
 export function useRoutingChanged(callback = (() => undefined) as Function) {
-    const stableCallback = useEffectCallback(() => callback(), {
-      immutableRef: true,
-    });
-  
-    React.useEffect(() => {
-      function onHistoryEntryModified() {
-        stableCallback();
-      }
-  
-      window.addEventListener("popstate", onHistoryEntryModified, false);
-  
-      return () => {
-        window.removeEventListener("popstate", onHistoryEntryModified, false);
-      };
+  const stableCallback = useEffectCallback(() => callback(), {
+    immutableRef: true,
+  });
+
+  React.useEffect(() => {
+    function onHistoryEntryModified() {
+      stableCallback();
+    }
+
+    window.addEventListener('popstate', onHistoryEntryModified, false);
+
+    return () => {
+      window.removeEventListener('popstate', onHistoryEntryModified, false);
+    };
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
-    }, []);
-  
-    useBeforePageUnload(
-      () => {
-        window.setTimeout(() => {
-          stableCallback();
-        }, 0);
-      },
-      {
-        when: true,
-        message: "",
-        extraWatchProperty: "",
-      }
-    );
-};
+  }, []);
+
+  useBeforePageUnload(
+    () => {
+      window.setTimeout(() => {
+        stableCallback();
+      }, 0);
+    },
+    {
+      when: true,
+      message: '',
+      extraWatchProperty: '',
+    }
+  );
+}
 
 /**
  * useShareStyle:
- * 
+ *
  * Adds a <style> tag once and removes it only when the LAST component that needs
  * it unmounts.
- * 
- * @param {String} id - 
+ *
+ * @param {String} id -
  * @param {String} cssText -
- * 
+ *
  * @returns {Void}
  */
 function useSharedStyle(id: string, cssText: string) {
   const [$styleUsage] = React.useState(() => {
-    return styleUsage = new Map<string, number>(), styleUsage;
+    return (styleUsage = new Map<string, number>()), styleUsage;
   });
 
   useRoutingChanged(() => {
@@ -153,25 +162,26 @@ function useSharedStyle(id: string, cssText: string) {
       }
     }
   });
-  
-  useBeforePageUnload(() => {
+
+  useBeforePageUnload(
+    () => {
       window.setTimeout(() => {
         styleUsage = null;
       }, 0);
     },
     {
       when: $styleUsage !== null && $styleUsage.size === 0,
-      message: "",
-      extraWatchProperty: "",
+      message: '',
+      extraWatchProperty: '',
     }
   );
-  
+
   useStyleInsertionEffect(() => {
     const count = $styleUsage.get(id) ?? 0;
     $styleUsage.set(id, count + 1);
 
     if (count === 0 && !window.document.getElementById(id)) {
-      const style = window.document.createElement("style");
+      const style = window.document.createElement('style');
       style.id = id;
       style.textContent = cssText;
       window.document.head.appendChild(style);
@@ -307,7 +317,7 @@ export const usePageSearchParam = (
   const [searchParams, setSearchParams] = useSearchParams();
 
   const canUseURLState =
-    typeof pageSearchParamName === "string" && pageSearchParamName.length > 0;
+    typeof pageSearchParamName === 'string' && pageSearchParamName.length > 0;
 
   const rawURLPage = canUseURLState
     ? Number(searchParams.get(pageSearchParamName))
@@ -351,18 +361,19 @@ export const usePageSearchParam = (
   } as const;
 };
 
-function getUseId() {
+function getUseId(): () => string | object {
   /*
     @HINT:
     
     We need fully clone React function here to avoid webpack warning
     for React v17 do not export `useId`
   */
-  const fullClone = {
+  const fullClone: typeof React & { useId(): string } = {
+    useId: () => '',
     ...React,
   };
 
-  return fullClone.useId;
+  return 'useId' in React ? fullClone['useId'] : Object.create(function () {});
 }
 
 let uuid = 0;
@@ -389,7 +400,7 @@ export function getId(prefix: string, key: React.Key): string {
 
   // Valid id characters: letters, digits, hyphen, underscore, colon, period
   // Replace all invalid characters (including spaces) with hyphens to preserve length
-  const sanitizedKey = keyStr.replace(/[^a-zA-Z0-9_.:-]/g, "-");
+  const sanitizedKey = keyStr.replace(/[^a-zA-Z0-9_.:-]/g, '-');
 
   return `${prefix}-${sanitizedKey}`;
 }
@@ -406,52 +417,56 @@ const useOriginId = getUseId();
  *
  * @returns {String}
  */
-export const useGenericId = useOriginId
-  ? // @HINT: Use React `useId`
-    function (id?: string) {
-      const reactId = useOriginId();
+export const useGenericId =
+  typeof useOriginId === 'function'
+    ? // @HINT: Use React `useId`
+      function (id?: string) {
+        const reactId = useOriginId() as string;
 
-      if (id) {
-        // @HINT: `id` passed in is used as single source of truth
-        return id;
-      }
-
-      if (IS_TEST_ENV) {
-        // @HINT: `test` env always return mock id
-        return "test-id";
-      }
-
-      return reactId;
-    }
-  : // @HINT: Use compatible of `useId`
-    function (id?: string) {
-      // `innerId` for accessibility usage. Only work in client side
-      const [innerId, setInnerId] = React.useState<string>("ssr-id");
-
-      React.useEffect(() => {
-        if (innerId === "ssr-id") {
-          const nextId = uuid;
-          uuid += 1;
-
-          const randomBase = ((Math.random() / 0.95 + 1) * new Date().getTime())
-            .toString(32)
-            .replace(/([.\d])+/g, "");
-
-          setInnerId(`rc_unique_${nextId}${randomBase}`);
+        if (id) {
+          // @HINT: `id` passed in is used as single source of truth
+          return id;
         }
-      }, []);
 
-      if (id) {
-        // @HINT: `id` passed in is used as single source of truth
-        return id;
+        if (IS_TEST_ENV) {
+          // @HINT: `test` env always return mock id
+          return 'test-id';
+        }
+
+        return reactId;
       }
+    : // @HINT: Use compatible of `useId`
+      function (id?: string) {
+        // `innerId` for accessibility usage. Only work in client side
+        const [innerId, setInnerId] = React.useState<string>('ssr-id');
 
-      if (IS_TEST_ENV) {
-        // @HINT: `test` env always return mock id
-        return "test-id";
-      }
+        React.useEffect(() => {
+          if (innerId === 'ssr-id') {
+            const nextId = uuid;
+            uuid += 1;
 
-      return innerId;
-    };
+            const randomBase = (
+              (Math.random() / 0.95 + 1) *
+              new Date().getTime()
+            )
+              .toString(32)
+              .replace(/([.\d])+/g, '');
+
+            setInnerId(`rc_unique_${nextId}${randomBase}`);
+          }
+        }, []);
+
+        if (id) {
+          // @HINT: `id` passed in is used as single source of truth
+          return id;
+        }
+
+        if (IS_TEST_ENV) {
+          // @HINT: `test` env always return mock id
+          return 'test-id';
+        }
+
+        return innerId;
+      };
 
 export { useMergedRef, useSharedStyle };

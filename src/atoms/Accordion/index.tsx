@@ -6,23 +6,18 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-} from "react";
+} from 'react';
 
-import Button from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
+import type { ButtonProps } from '../../subatoms/Button';
 
-import type { ButtonProps } from "../../subatoms/Button";
+import { useGenericId, canUseDOM } from '../../_shared/hooks';
+import { hasChildren, isSubChild } from '../../_shared/helpers';
 
-import { useGenericId } from "../../_shared/hooks";
-
-import { hasChildren, isSubChild } from "../../_shared/helpers";
-
-const TOGGLE_CLASSNAME = "accordion_Open";
-const STYLESHEET_ID = "react-busser-headless-ui_accordion";
-const ITEM_VALUE_ATTRIBUTE = "data-rbhui-accordion-item-value";
+const TOGGLE_CLASSNAME = 'accordion_Open';
+const STYLESHEET_ID = 'react-busser-headless-ui_accordion';
+const ITEM_VALUE_ATTRIBUTE = 'data-rbhui-accordion-item-value';
 const ITEM_SELECTOR = `[data-accordion-item][${ITEM_VALUE_ATTRIBUTE}]`;
-
-const canUseDOM =
-  typeof window !== "undefined" && typeof window.document !== "undefined";
 
 /**
  * @NOTE:
@@ -33,17 +28,17 @@ const canUseDOM =
  * (guessing `<section>` on the server would blow up hydration).
  */
 const supportsDetailsElement =
-  !canUseDOM || typeof window.HTMLDetailsElement === "function";
+  !canUseDOM || typeof window.HTMLDetailsElement === 'function';
 
 const renderChildren = ($children: React.ReactNode) => {
   const childrenProps = React.Children.map($children, (child) => {
     switch (true) {
-      case isSubChild(child, "Item"):
+      case isSubChild(child, 'Item'):
         return React.cloneElement(
           child as React.ReactElement<
             Omit<
-              React.ComponentProps<"section" | "details">,
-              "name" | "ref"
+              React.ComponentProps<'section' | 'details'>,
+              'name' | 'ref'
             > & {
               name: string;
             }
@@ -51,9 +46,12 @@ const renderChildren = ($children: React.ReactNode) => {
           {}
         );
       default:
-        if (!React.isValidElement<React.ReactElement<{}>>(child) || !isSubChild(child, "Item")) {
+        if (
+          !React.isValidElement<React.ReactElement<{}>>(child) ||
+          !isSubChild(child, 'Item')
+        ) {
           console.error(
-            "[Accordion]: <Accordion> only accepts <Accordion.Card> elements as direct children."
+            '[Accordion]: <Accordion> only accepts <Accordion.Card> elements as direct children.'
           );
           return null;
         }
@@ -80,9 +78,9 @@ let stylesheetRefCount = 0;
 const toClassNameTokens = (className?: string): string[] =>
   Array.from(
     new Set(
-      (className || "")
+      (className || '')
         .split(/\s+/)
-        .filter((token) => token !== "" && token !== TOGGLE_CLASSNAME)
+        .filter((token) => token !== '' && token !== TOGGLE_CLASSNAME)
     )
   );
 
@@ -94,27 +92,27 @@ function getAccordionChildNode(element: HTMLElement, queryContext: string) {
     // @HINT: Fallback for IE11 and older browsers
     const oldId = element.id;
     const temporaryId =
-      oldId || "temp-accordion-id-" + Math.random().toString(36).substr(2, 9);
+      oldId || 'temp-accordion-id-' + Math.random().toString(36).substr(2, 9);
 
     if (!oldId) element.id = temporaryId;
 
     // @HINT: Use exact CSS query string fallback:
-    const fallbackQuery = "#" + temporaryId + ` > ${queryContext}`;
+    const fallbackQuery = '#' + temporaryId + ` > ${queryContext}`;
     const panel =
       element.ownerDocument.querySelector<HTMLElement>(fallbackQuery);
 
-    if (!oldId) element.removeAttribute("id");
+    if (!oldId) element.removeAttribute('id');
     return panel;
   }
 }
 const getAccordionItemValue = (accordionItem: HTMLElement): string =>
-  accordionItem.getAttribute(ITEM_VALUE_ATTRIBUTE) || "";
+  accordionItem.getAttribute(ITEM_VALUE_ATTRIBUTE) || '';
 
 /* Only items belonging to *this* root, so nested accordions don't leak. */
 const getAccordionItems = (rootElem: HTMLElement): HTMLElement[] =>
   Array.from(rootElem.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
     (accordionItem) =>
-      accordionItem.closest("[data-accordion-root]") === rootElem
+      accordionItem.closest('[data-accordion-root]') === rootElem
   );
 
 const findAccordionItem = (
@@ -142,29 +140,29 @@ const setAccordionItemState = (accordionItem: HTMLElement, open: boolean) => {
 
   if (isDetailsElement(accordionItem)) {
     if (open) {
-      accordionItem.setAttribute("open", "");
+      accordionItem.setAttribute('open', '');
     } else {
-      accordionItem.removeAttribute("open");
+      accordionItem.removeAttribute('open');
     }
   } else {
     const accordionPanel = getAccordionChildNode(
       accordionItem,
-      "[data-accordion-panel]"
+      '[data-accordion-panel]'
     );
     if (accordionPanel) {
-      accordionPanel.toggleAttribute("hidden", !open);
+      accordionPanel.toggleAttribute('hidden', !open);
     }
   }
 
   const accordionHeaderTrigger = getAccordionChildNode(
     accordionItem,
-    "[data-accordion-header]"
+    '[data-accordion-header]'
   );
   if (accordionHeaderTrigger) {
-    accordionHeaderTrigger.setAttribute("data-open", open ? "true" : "false");
+    accordionHeaderTrigger.setAttribute('data-open', open ? 'true' : 'false');
     accordionHeaderTrigger.setAttribute(
-      "aria-expanded",
-      open ? "true" : "false"
+      'aria-expanded',
+      open ? 'true' : 'false'
     );
   }
 };
@@ -175,7 +173,7 @@ type AccordionHelperContextValue = {
 };
 
 const AccordionHelperContext = createContext<AccordionHelperContextValue>({
-  groupingName: "",
+  groupingName: '',
   toggle: () => false,
 });
 
@@ -206,7 +204,7 @@ export function Accordion({
   defaultName,
   role,
   ...props
-}: React.ComponentProps<"article"> & { defaultName?: string }) {
+}: React.ComponentProps<'article'> & { defaultName?: string }) {
   const rootElemRef = useRef<HTMLElement | null>(null);
   /* @HINT: Single-open accordion: at most one value is open at any time. */
   const openValueRef = useRef<string | null>(null);
@@ -215,7 +213,7 @@ export function Accordion({
   /* @INFO: `useGenericId()`: stable across SSR/hydration. */
   const groupingName = `accrodion_Grouping_${useGenericId().replace(
     /[^a-zA-Z0-9_-]/g,
-    ""
+    ''
   )}`;
 
   const toggle = useCallback(
@@ -277,7 +275,7 @@ export function Accordion({
       .call<StyleSheetList, [], StyleSheet[]>(window.document.styleSheets)
       .filter((sheet) => {
         if (sheet.ownerNode) {
-          return sheet.ownerNode.nodeName === "STYLE";
+          return sheet.ownerNode.nodeName === 'STYLE';
         }
         return false;
       })
@@ -285,9 +283,9 @@ export function Accordion({
         if (sheet.ownerNode && sheet.ownerNode instanceof Element) {
           return sheet.ownerNode.id;
         }
-        return "";
+        return '';
       })
-      .filter((id) => id !== "");
+      .filter((id) => id !== '');
 
     if (
       styleSheetsOnly.length > 0 &&
@@ -303,7 +301,7 @@ export function Accordion({
       }
     */
 
-    const accordionStyle = window.document.createElement("style");
+    const accordionStyle = window.document.createElement('style');
     accordionStyle.id = STYLESHEET_ID;
 
     accordionStyle.innerHTML = `
@@ -364,7 +362,7 @@ export function Accordion({
     openValueRef.current = null;
 
     accordionItems.forEach((accordionItem, index) => {
-      accordionItem.setAttribute("data-index", String(index));
+      accordionItem.setAttribute('data-index', String(index));
 
       const isDefaultOpen =
         getAccordionItemValue(accordionItem) === defaultValue;
@@ -382,7 +380,7 @@ export function Accordion({
       <article
         {...props}
         data-accordion-root
-        role={role ?? "region"}
+        role={role ?? 'region'}
         ref={rootElemRef}
       >
         {hasChildren(children, 0) ? null : renderChildren(children)}
@@ -391,11 +389,11 @@ export function Accordion({
   );
 }
 
-Accordion.displayName = "Accordion";
+Accordion.displayName = 'Accordion';
 
 type ItemProps = Omit<
-  React.ComponentPropsWithoutRef<"section" | "details">,
-  "name" | "ref"
+  React.ComponentPropsWithoutRef<'section' | 'details'>,
+  'name' | 'ref'
 > & {
   name: string;
 };
@@ -407,7 +405,7 @@ function Item({ name, children, className, ...props }: ItemProps) {
   const itemElemRef = useRef<HTMLElement | null>(null);
 
   const initialClassNameRefValue = useRef<string | undefined>(
-    toClassNameTokens(className).join(" ") || undefined
+    toClassNameTokens(className).join(' ') || undefined
   ).current;
   const prevClassNameTokensRef = useRef<string[]>(toClassNameTokens(className));
 
@@ -421,7 +419,7 @@ function Item({ name, children, className, ...props }: ItemProps) {
     const nextTokenSet = new Set(nextTokens);
 
     if (
-      prevTokens.slice().sort().join("") === nextTokens.slice().sort().join("")
+      prevTokens.slice().sort().join('') === nextTokens.slice().sort().join('')
     ) {
       /* No change between previous `className` and next `className` */
       return;
@@ -452,6 +450,7 @@ function Item({ name, children, className, ...props }: ItemProps) {
           {...props}
           ref={itemElemRef as React.Ref<HTMLDetailsElement>}
           className={initialClassNameRefValue} // @HINT: Freeze this prop so React never rewrites it
+          /* @ts-ignore */
           name={groupingName}
           data-index="-1"
           role="group"
@@ -477,10 +476,10 @@ function Item({ name, children, className, ...props }: ItemProps) {
   );
 }
 
-Item.displayName = "Item";
+Item.displayName = 'Item';
 
 type HeadingButtonProps = ButtonProps &
-  React.ComponentPropsWithoutRef<"summary">;
+  React.ComponentPropsWithoutRef<'summary'>;
 
 const HeadingButton: React.FC<HeadingButtonProps> = ({
   children,
@@ -489,10 +488,10 @@ const HeadingButton: React.FC<HeadingButtonProps> = ({
   ...props
 }) => {
   const { toggle } = useContext(AccordionHelperContext);
-  const itemContext = useAccordionItemContext("Accordion.Trigger");
+  const itemContext = useAccordionItemContext('Accordion.Trigger');
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    if (typeof onClick === "function") {
+    if (typeof onClick === 'function') {
       onClick(
         event as React.MouseEvent<HTMLButtonElement> &
           React.MouseEvent<HTMLElement>
@@ -513,11 +512,11 @@ const HeadingButton: React.FC<HeadingButtonProps> = ({
        handler and undo the state we just set. */
     event.preventDefault();
 
-    const isOpen = toggle(itemContext?.name || "", event.currentTarget);
+    const isOpen = toggle(itemContext?.name || '', event.currentTarget);
 
     event.currentTarget.setAttribute(
-      "aria-expanded",
-      isOpen ? "true" : "false"
+      'aria-expanded',
+      isOpen ? 'true' : 'false'
     );
   };
 
@@ -529,10 +528,10 @@ const HeadingButton: React.FC<HeadingButtonProps> = ({
       at it.
     */
     id: itemContext?.headerId ?? id,
-    "aria-controls": itemContext?.panelId,
-    "aria-expanded": false,
-    "data-open": "false",
-    "data-item-header-name": itemContext?.name || "",
+    'aria-controls': itemContext?.panelId,
+    'aria-expanded': false,
+    'data-open': 'false',
+    'data-item-header-name': itemContext?.name || '',
     onClick: handleClick,
   } as const;
 
@@ -547,13 +546,13 @@ const HeadingButton: React.FC<HeadingButtonProps> = ({
   );
 };
 
-HeadingButton.displayName = "HeadingButton";
+HeadingButton.displayName = 'HeadingButton';
 
-const Panel: React.FC<React.ComponentProps<"div">> = ({
+const Panel: React.FC<React.ComponentProps<'div'>> = ({
   children,
   ...props
 }) => {
-  const itemContext = useAccordionItemContext("Accordion.Content");
+  const itemContext = useAccordionItemContext('Accordion.Content');
 
   return (
     <div
@@ -562,14 +561,14 @@ const Panel: React.FC<React.ComponentProps<"div">> = ({
       role="region"
       aria-labelledby={itemContext?.headerId}
       data-accordion-panel="basic"
-      data-item-panel-name={itemContext?.name || ""}
+      data-item-panel-name={itemContext?.name || ''}
     >
       {children}
     </div>
   );
 };
 
-Panel.displayName = "Panel";
+Panel.displayName = 'Panel';
 
 Accordion.Content = Panel;
 Accordion.Trigger = HeadingButton;

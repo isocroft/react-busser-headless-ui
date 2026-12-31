@@ -1,11 +1,11 @@
-import { useEffect, useRef, useCallback } from "react";
-import { useBus, useComposite } from "react-busser";
+import { useEffect, useRef, useCallback } from 'react';
+import { useBus, useComposite } from 'react-busser';
 
 export interface ComboBoxItem<V = unknown> {
-  text?: string,
-  id: string,
-  value: V
-};
+  text?: string;
+  id: string;
+  value: V;
+}
 
 export type ComboBoxComposite<I = ComboBoxItem> = {
   selectedIndex: number;
@@ -15,7 +15,7 @@ export type ComboBoxComposite<I = ComboBoxItem> = {
 export const useComboBoxCore = <I extends ComboBoxItem>(
   items: Array<I> = [],
   key: string,
-  dropDownEventName = "combobox:change"
+  dropDownEventName = 'combobox:change'
 ) => {
   const itemsCopy = items.slice(0);
   const [bus] = useBus(
@@ -31,7 +31,7 @@ export const useComboBoxCore = <I extends ComboBoxItem>(
     ComboBoxComposite,
     ComboBoxComposite
   >(
-    "__dropdown:menu:change",
+    '__dropdown:menu:change',
     (prevComposite, nextComposite) => {
       return {
         ...prevComposite,
@@ -51,7 +51,7 @@ export const useComboBoxCore = <I extends ComboBoxItem>(
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [bus, composite.selectedIndex, dropDownEventName, key]);
 
-  const onSelectedItemChange = handleUpdatesFactory("__dropdown:menu:change");
+  const onSelectedItemChange = handleUpdatesFactory('__dropdown:menu:change');
 
   const handleKeys = useCallback(() => undefined, []);
 
@@ -59,7 +59,7 @@ export const useComboBoxCore = <I extends ComboBoxItem>(
     const dropdownListNode = dropdownRef.get(key);
 
     if (dropdownListNode) {
-      dropdownListNode.classList.toggle("combo_show-list");
+      dropdownListNode.classList.toggle('combo_show-list');
     }
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [key]);
@@ -69,7 +69,7 @@ export const useComboBoxCore = <I extends ComboBoxItem>(
       const dropdownListNode = dropdownRef.get(key);
 
       if (dropdownListNode) {
-        dropdownListNode.classList.remove("combo_show-list");
+        dropdownListNode.classList.remove('combo_show-list');
       }
 
       onSelectedItemChange({
@@ -78,10 +78,7 @@ export const useComboBoxCore = <I extends ComboBoxItem>(
       });
       /* eslint-disable-next-line react-hooks/exhaustive-deps */
     },
-    [
-      key,
-      itemsCopy.map((item) => item.id || item.value || item.text).join("|"),
-    ]
+    [key, itemsCopy.map((item) => item.id || item.value || item.text).join('|')]
   );
 
   return {

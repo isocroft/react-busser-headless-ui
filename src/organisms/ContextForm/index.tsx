@@ -1,36 +1,27 @@
-import React, { useEffect } from "react";
-import {
-  useForm,
-  FormProvider,
-  Form
-} from "react-hook-form";
+import React, { useEffect } from 'react';
+import { useForm, FormProvider, Form } from 'react-hook-form';
 
 import type {
   FieldValues,
   UseFormProps,
   SubmitHandler,
-  UseFormReturn
-} from "react-hook-form";
+  UseFormReturn,
+} from 'react-hook-form';
 
-import BasicForm from "../../subatoms/Form";
+import BasicForm from '../../subatoms/Form';
 
 interface ContextFormPresetProps<V extends FieldValues>
-  extends Omit<
-    React.ComponentPropsWithRef<"form">,
-    "onSubmit" | "method"
-  > {
+  extends Omit<React.ComponentPropsWithRef<'form'>, 'onSubmit' | 'method'> {
   onSubmit: SubmitHandler<V>;
   formOptions: UseFormProps<V>;
-  onAfterSubmitFailure?: (options: {
-    response?: Response
-  }) => void;
+  onAfterSubmitFailure?: (options: { response?: Response }) => void;
   onAfterSubmitSuccessful: (options: {
-    response?: Response,
-    reset: UseFormReturn<V>["reset"],
-    submitCount: number,
-    defaultValues: UseFormProps<V>["defaultValues"]
+    response?: Response;
+    reset: UseFormReturn<V>['reset'];
+    submitCount: number;
+    defaultValues: UseFormProps<V>['defaultValues'];
   }) => void;
-  method?: "post" | "put" | "delete";
+  method?: 'post' | 'put' | 'delete';
   headers?: Record<string, string>;
 }
 
@@ -39,7 +30,7 @@ const ContextForm = <F extends FieldValues>({
   onSubmit,
   action,
   headers,
-  method = "post",
+  method = 'post',
   className,
   formOptions,
   onAfterSubmitFailure,
@@ -47,7 +38,7 @@ const ContextForm = <F extends FieldValues>({
   ...props
 }: ContextFormPresetProps<F>) => {
   const { control, ...methods } = useForm<F>(
-    Object.assign({ mode: "onChange" as const }, formOptions)
+    Object.assign({ mode: 'onChange' as const }, formOptions)
   );
   const { formState } = methods;
 
@@ -57,7 +48,7 @@ const ContextForm = <F extends FieldValues>({
         onAfterSubmitSuccessful({
           reset: methods.reset,
           submitCount: formState.submitCount,
-          defaultValues: formOptions.defaultValues
+          defaultValues: formOptions.defaultValues,
         });
       }
     }
@@ -72,7 +63,7 @@ const ContextForm = <F extends FieldValues>({
           method={method}
           onSubmit={({ data, event }) => onSubmit(data, event)}
           onError={({ response }: { response?: Response }) => {
-            if (typeof onAfterSubmitFailure === "function") {
+            if (typeof onAfterSubmitFailure === 'function') {
               onAfterSubmitFailure({ response });
             }
           }}
@@ -81,7 +72,7 @@ const ContextForm = <F extends FieldValues>({
               response,
               reset: methods.reset,
               submitCount: formState.submitCount,
-              defaultValues: formOptions.defaultValues
+              defaultValues: formOptions.defaultValues,
             });
           }}
           headers={headers}
@@ -89,12 +80,12 @@ const ContextForm = <F extends FieldValues>({
           <div className={className}>{children}</div>
         </Form>
       ) : (
-        <FormProvider {...methods} control={control}>
+        <FormProvider<F> {...methods} control={control}>
           <BasicForm
             onSubmit={methods.handleSubmit(onSubmit)}
             className={className}
             {...props}
-            method={formOptions.mode === "all" ? undefined : "post"}
+            method={formOptions.mode === 'all' ? undefined : 'post'}
           >
             {children}
           </BasicForm>

@@ -1,26 +1,26 @@
-import React, { useState, useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import React, { useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
 
-import TextBox from "../../subatoms/TextBox";
+import TextBox from '../../subatoms/TextBox';
 
-import type { TextBoxProps } from "../../subatoms/TextBox";
+import type { TextBoxProps } from '../../subatoms/TextBox';
 
 const ContextTextBox = ({
-  as: C_as = "input",
-  name = "",
-  type = "text",
+  as: C_as = 'input',
+  name = '',
+  type = 'text',
   placeholder,
   pattern,
   children,
-  className = "",
+  className = '',
   disabled,
   required,
   value,
   requiredErrorMessage,
   valueAsType = false,
   shouldUnregister = true,
-  wrapperClassName = "",
-  labelClassName = "",
+  wrapperClassName = '',
+  labelClassName = '',
   ErrorComponent,
   ...props
 }: TextBoxProps & {
@@ -48,48 +48,48 @@ const ContextTextBox = ({
 
   /* @NOTE: `maxLength` seems not to work as an option for `register(name, ...)` */
   /* @CHECK: https://github.com/react-hook-form/documentation/issues/1043 */
-  if (C_as === "input") {
+  if (C_as === 'input') {
     switch (type) {
-      case "text":
-      case "password":
-        if (typeof props.maxLength === "number") {
+      case 'text':
+      case 'password':
+        if (typeof props.maxLength === 'number') {
           extraRegisterOptions.maxLength = {
             value: props.maxLength,
             message: `${name} cannot exceed ${props.maxLength} characters`,
           };
         }
 
-        if (typeof props.minLength === "number") {
+        if (typeof props.minLength === 'number') {
           extraRegisterOptions.minLength = {
             value: props.minLength,
             message: `${name} cannot exceed ${props.minLength} characters`,
           };
         }
 
-        if (typeof pattern === "string") {
+        if (typeof pattern === 'string') {
           extraRegisterOptions.pattern = new RegExp(pattern);
         }
         break;
-      case "email":
+      case 'email':
         extraRegisterOptions.validate = (data: string) => {
           const hasAtSymbol = /^(?:[^@\s]+)(?=\@)/.test(data);
           const hasTopLevelDomain = /\.[a-z]{2,4}$/.test(data);
           return hasAtSymbol && hasTopLevelDomain;
         };
         break;
-      case "number":
-      case "range":
-        if (typeof props.min !== "undefined") {
+      case 'number':
+      case 'range':
+        if (typeof props.min !== 'undefined') {
           extraRegisterOptions.min = props.min;
         }
-        if (typeof props.max !== "undefined") {
+        if (typeof props.max !== 'undefined') {
           extraRegisterOptions.max = props.max;
         }
-        if (valueAsType === true && type === "number") {
+        if (valueAsType === true && type === 'number') {
           extraRegisterOptions.valueAsNumber = true;
         }
         break;
-      case "date":
+      case 'date':
         if (valueAsType === true) {
           extraRegisterOptions.valueAsDate = true;
         }
@@ -98,15 +98,15 @@ const ContextTextBox = ({
         extraRegisterOptions.value = value;
         break;
     }
-  } else if (C_as === "textarea") {
-    if (typeof props.maxLength === "number") {
+  } else if (C_as === 'textarea') {
+    if (typeof props.maxLength === 'number') {
       extraRegisterOptions.maxLength = {
         value: props.maxLength,
         message: `${name} cannot exceed ${props.maxLength} characters`,
       };
     }
 
-    if (typeof props.minLength === "number") {
+    if (typeof props.minLength === 'number') {
       extraRegisterOptions.minLength = {
         value: props.minLength,
         message: `${name} cannot exceed ${props.minLength} characters`,
@@ -124,20 +124,17 @@ const ContextTextBox = ({
     shouldUnregister: true,
   };
 
-  if (typeof props.onChange === "function") {
+  if (typeof props.onChange === 'function') {
     mergedRegisterOptions.onChange = props.onChange;
-    delete props["onChange"];
+    delete props['onChange'];
   }
 
-  if (typeof props.onBlur === "function") {
+  if (typeof props.onBlur === 'function') {
     mergedRegisterOptions.onBlur = props.onBlur;
-    delete props["onBlur"];
+    delete props['onBlur'];
   }
 
-  const { onChange, onBlur, ref } = register(
-    name,
-    mergedRegisterOptions
-  );
+  const { onChange, onBlur, ref } = register(name, mergedRegisterOptions);
 
   return (
     <>
@@ -146,7 +143,7 @@ const ContextTextBox = ({
         name={name}
         onBlur={onBlur}
         onChange={onChange}
-        aria-invalid={invalid ? "true" : "false"}
+        aria-invalid={invalid ? 'true' : 'false'}
         ref={(node?: HTMLInputElement | null) => ref(node)}
         type={type}
         pattern={pattern}
@@ -158,8 +155,8 @@ const ContextTextBox = ({
         labelClassName={labelClassName}
         as={C_as}
         role={
-          (C_as === "input" && type === "text") || C_as === "textarea"
-            ? "textbox"
+          (C_as === 'input' && type === 'text') || C_as === 'textarea'
+            ? 'textbox'
             : undefined
         }
       >
@@ -182,4 +179,3 @@ type ContextTextBoxProps = React.ComponentProps<typeof ContextTextBox>;
 export type { ContextTextBoxProps };
 
 export default ContextTextBox;
-

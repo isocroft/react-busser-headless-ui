@@ -1,18 +1,17 @@
-import React from "react";
+import React from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-import { useSharedStyle } from "../../_shared/hooks";
+import { hasChildren } from '../../_shared/helpers';
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, Ref, CSSProperties, ComponentPropsWithRef } from "react";
+import type { FC, Ref, CSSProperties, ComponentPropsWithRef } from 'react';
 
-
-import { CircleIcon } from "./assets/CircleIcon";
+import { CircleIcon } from './assets/CircleIcon';
 
 const RadioIconSizes = {
-    TINY: 14,
-    SMALL: 18,
-    MID: 22,
-    LARGE: 32
+  TINY: 14,
+  SMALL: 18,
+  MID: 22,
+  LARGE: 32,
 };
 
 const RadioBox: FC<
@@ -20,35 +19,35 @@ const RadioBox: FC<
     wrapperClassName?: string;
     wrapperStyle?: CSSProperties;
     labelClassName?: string;
-    labelPosition?: "beforeInput" | "afterInput";
+    labelPosition?: 'beforeInput' | 'afterInput';
     children?: React.ReactNode;
-    displayStyle?: "transparent" | "adjusted";
+    displayStyle?: 'transparent' | 'adjusted';
     radioIconSize?: number;
     radioIconStrokeColor?: string;
     ref?: Ref<HTMLInputElement>;
-  } & Omit<ComponentPropsWithRef<"input">, "type" | "placeholder" | "ref">
+  } & Omit<ComponentPropsWithRef<'input'>, 'type' | 'placeholder' | 'ref'>
 > = React.forwardRef(
   (
     {
       id,
       name,
       tabIndex = 0,
-      wrapperClassName = "",
-      labelClassName = "",
-      labelPosition = "beforeInput",
-      className = "",
+      wrapperClassName = '',
+      labelClassName = '',
+      labelPosition = 'beforeInput',
+      className = '',
       children,
       wrapperStyle,
       radioIconSize,
       radioIconStrokeColor,
-      displayStyle = "transparent",
+      displayStyle = 'transparent',
       onChange,
       onBlur,
       ...props
     },
     ref: Ref<HTMLInputElement>
   ) => {
-    const STYLESHEET_ID = "react-busser-headless-ui_radio";
+    const STYLESHEET_ID = 'react-busser-headless-ui_radio';
     const BASE_CSS = `
       .radio_wrapper-box {
         position: static;
@@ -98,10 +97,14 @@ const RadioBox: FC<
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
     return (
-      <div className={wrapperClassName} style={wrapperStyle} tabIndex={tabIndex}>
+      <div
+        className={wrapperClassName}
+        style={wrapperStyle}
+        tabIndex={tabIndex}
+      >
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "beforeInput" && (
+          : (labelPosition === 'beforeInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(
@@ -127,10 +130,10 @@ const RadioBox: FC<
             data-display-style={displayStyle}
             onChange={onChange}
             onBlur={onBlur}
-            className={"radio_hidden-input"}
+            className={'radio_hidden-input'}
             ref={ref}
           />
-          {typeof radioIconSize === "number" ? (
+          {typeof radioIconSize === 'number' ? (
             <CircleIcon
               size={radioIconSize}
               iconStroke={radioIconStrokeColor}
@@ -139,7 +142,7 @@ const RadioBox: FC<
         </span>
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "afterInput" && (
+          : (labelPosition === 'afterInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(

@@ -1,8 +1,8 @@
-import React from "react";
+import React from 'react';
 
-import type { FC, ComponentPropsWithRef } from "react";
+import type { FC, ComponentPropsWithRef } from 'react';
 
-const Link: FC<ComponentPropsWithRef<"a">> = ({
+const Link: FC<ComponentPropsWithRef<'a'>> = ({
   id,
   tabIndex = 0,
   children,

@@ -1,4 +1,4 @@
-import React, { SVGAttributes } from "react";
+import React, { SVGAttributes } from 'react';
 
 interface EllipseIconProps extends SVGAttributes<SVGElement> {
   size?: number;

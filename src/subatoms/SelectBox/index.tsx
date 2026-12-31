@@ -1,29 +1,28 @@
-import React, { useRef, useCallback, useEffect } from "react";
-import { useEffectMemo } from "react-busser";
+import React, { useRef, useCallback, useEffect } from 'react';
+import { useEffectMemo } from 'react-busser';
 
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
 
-import type { Ref, ComponentPropsWithRef, ComponentProps } from "react";
+import type { Ref, ComponentPropsWithRef, ComponentProps } from 'react';
 
-
-import { ChevronIcon } from "./assets/ChevronIcon";
+import { ChevronIcon } from './assets/ChevronIcon';
 
 const SBox = React.forwardRef(
   (
     {
       children,
-      defaultValue = "",
+      defaultValue = '',
       valueSync = false,
       chevronSize = 8,
       placeholderTextIndent = 8,
-      placeholder = "",
+      placeholder = '',
       chevronOpacity = 0.6063,
       widthFillAvailable = false,
-      wrapperClassName = "",
+      wrapperClassName = '',
       onBlur,
       onChange,
       ...props
-    }: ComponentPropsWithRef<"select"> & {
+    }: ComponentPropsWithRef<'select'> & {
       valueSync?: boolean;
       chevronSize?: number;
       chevronOpacity?: number;
@@ -34,7 +33,7 @@ const SBox = React.forwardRef(
     },
     ref: Ref<HTMLSelectElement>
   ) => {
-    const STYLESHEET_ID = "react-busser-headless-ui_select";
+    const STYLESHEET_ID = 'react-busser-headless-ui_select';
     const BASE_CSS = `
         span[data-select-wrapper] select {
             white-space: nowrap;
@@ -96,13 +95,14 @@ const SBox = React.forwardRef(
             display: none;
         }
       `;
-    
+
     const multiple = (props.multiple || false) as boolean;
     const cssDynamicStyleAttrSelector = useGenericId();
     const selectRef = useRef<HTMLSelectElement | null>(null);
     const spanRef = useRef<HTMLSpanElement | null>(null);
-    const prevRuleSet = useRef<string>("");
-    const contentWidthOffset = useEffectMemo(
+    const prevRuleSet = useRef<string>('');
+    const contentWidthOffset =
+      useEffectMemo(
         () => (multiple ? 0 : chevronSize + Math.floor(chevronSize / 2)),
         [chevronSize, multiple]
       ) || 0;
@@ -135,11 +135,11 @@ const SBox = React.forwardRef(
         }
 
         span[data-select-wrapper][data-dyn-style-name="styl-${cssDynamicStyleAttrSelector}"] select {
-          opacity: ${multiple ? "1" : "0"};
-          -webkit-appearance: ${multiple ? "none" : "menulist"};
-          -moz-appearance: ${multiple ? "none" : "menulist"};
-          appearance: ${multiple ? "none" : "auto"};
-          ${multiple ? "border: none;" : ""}
+          opacity: ${multiple ? '1' : '0'};
+          -webkit-appearance: ${multiple ? 'none' : 'menulist'};
+          -moz-appearance: ${multiple ? 'none' : 'menulist'};
+          appearance: ${multiple ? 'none' : 'auto'};
+          ${multiple ? 'border: none;' : ''}
         }
 
         ${
@@ -148,7 +148,7 @@ const SBox = React.forwardRef(
               html span[data-select-wrapper][data-dyn-style-name="styl-${cssDynamicStyleAttrSelector}"]::after {
                 display: none;
               }`
-            : ""
+            : ''
         }
       `;
     const anyValue = (defaultValue ? defaultValue : props.value) as string;
@@ -160,17 +160,16 @@ const SBox = React.forwardRef(
       } else {
         selectRef.current = null;
       }
-      
-      if (typeof ref === "function") {
-        ref(node)
+
+      if (typeof ref === 'function') {
+        ref(node);
       }
 
-      if (ref !== null
-        && ref instanceof Object
-          && 'current' in ref) {
+      if (ref !== null && ref instanceof Object && 'current' in ref) {
+        /* @ts-ignore */
         ref.current = node;
       }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+      /* eslint-disable-next-line react-hooks/exhaustive-deps */
     }, []);
 
     useEffect(() => {
@@ -189,14 +188,14 @@ const SBox = React.forwardRef(
         {} as Record<string, number>
       );
 
-      const programmaticChangeEvent = new Event("change", { bubbles: true });
+      const programmaticChangeEvent = new Event('change', { bubbles: true });
       const setSelectTagIndex = Object.getOwnPropertyDescriptor(
         HTMLSelectElement.prototype,
-        "selectedIndex"
+        'selectedIndex'
       )!.set;
 
-      if (typeof setSelectTagIndex !== "undefined") {
-        if (typeof anyValue !== "undefined") {
+      if (typeof setSelectTagIndex !== 'undefined') {
+        if (typeof anyValue !== 'undefined') {
           setSelectTagIndex.call(
             selectRef.current,
             selectTagIndexMap[anyValue.toLowerCase()]
@@ -204,7 +203,7 @@ const SBox = React.forwardRef(
           selectRef.current.dispatchEvent(programmaticChangeEvent);
         } else {
           throw new Error(
-            "SelectBox: `defaultValue` or `value` prop not supplied"
+            'SelectBox: `defaultValue` or `value` prop not supplied'
           );
         }
       }
@@ -220,35 +219,37 @@ const SBox = React.forwardRef(
         const spanElem = selectElem.parentNode! as HTMLSpanElement;
         const selectOptions = Array.from(selectElem.options);
         const selectedIndex =
-          selectElem.selectedIndex >= 0 && anyValue !== ""
+          selectElem.selectedIndex >= 0 && anyValue !== ''
             ? selectElem.selectedIndex
             : selectOptions.findIndex((option) => {
                 return (
-                  option.value === anyValue || option.hasAttribute("selected")
+                  option.value === anyValue || option.hasAttribute('selected')
                 );
               });
 
         if (selectedIndex !== -1) {
           spanElem.setAttribute(
-            "data-selected-value",
+            'data-selected-value',
             selectOptions[selectedIndex]!.text
           );
 
-          const hasHidePlaceholder = spanElem.hasAttribute("data-title-visibility")
-          ? spanElem.getAttribute("data-title-visibility")
-          : "";
+          const hasHidePlaceholder = spanElem.hasAttribute(
+            'data-title-visibility'
+          )
+            ? spanElem.getAttribute('data-title-visibility')
+            : '';
 
           if (!hasHidePlaceholder) {
-            spanElem.setAttribute("data-title-visibility", "hide-placeholder");
-            spanElem.setAttribute("title", "");
+            spanElem.setAttribute('data-title-visibility', 'hide-placeholder');
+            spanElem.setAttribute('title', '');
           }
         }
       };
 
-      selectRef.current.addEventListener("input", onChangeDetected, false);
+      selectRef.current.addEventListener('input', onChangeDetected, false);
 
       if (valueSync) {
-        selectRef.current.dispatchEvent(new CustomEvent("input"));
+        selectRef.current.dispatchEvent(new CustomEvent('input'));
       } else {
         onChangeDetected({ target: selectRef.current });
       }
@@ -256,7 +257,7 @@ const SBox = React.forwardRef(
       return () => {
         if (selectRef.current) {
           selectRef.current.removeEventListener(
-            "input",
+            'input',
             onChangeDetected,
             false
           );
@@ -281,39 +282,39 @@ const SBox = React.forwardRef(
       const mirrorStyleSheet = mirrorStyle.sheet!;
       const styleDeclaration = window.getComputedStyle(selectRef.current);
       const propertiesToMirror = [
-        "background-image",
-        "background-position",
-        "background-color",
-        "color",
-        "border",
+        'background-image',
+        'background-position',
+        'background-color',
+        'color',
+        'border',
       ];
 
       const ruleSet = propertiesToMirror.map((property) => {
         let rule = `${property}: ${styleDeclaration.getPropertyValue(
           property
         )};`;
-        if (property === "border") {
+        if (property === 'border') {
           if (
             !/\:(?:\d+)(?:px|rem|em|cm|ch)?(?:[\s]+)(?:solid|ridge|dotted|double|groove|dashed)(?:[\s]+)(?:[^ &%$@!+-_=*}|`~;?<>{]+);$/.test(
               rule
             )
           ) {
             rule = `${property}: ${styleDeclaration.getPropertyValue(
-              "border-width"
+              'border-width'
             )} ${styleDeclaration.getPropertyValue(
-              "border-style"
-            )} ${styleDeclaration.getPropertyValue("border-color")};`;
+              'border-style'
+            )} ${styleDeclaration.getPropertyValue('border-color')};`;
           }
         }
         return rule;
       });
 
-      const currentRuleSet = ruleSet.join("\r\n");
+      const currentRuleSet = ruleSet.join('\r\n');
 
       if (prevRuleSet.current !== currentRuleSet) {
         mirrorStyleSheet.deleteRule(0);
         mirrorStyleSheet.insertRule(
-          ["span#select_wrapper {", currentRuleSet, "}"].join("\r\n"),
+          ['span#select_wrapper {', currentRuleSet, '}'].join('\r\n'),
           0
         );
         prevRuleSet.current = currentRuleSet;
@@ -331,14 +332,14 @@ const SBox = React.forwardRef(
 
     return (
       <span
-        data-select_wrapper={""}
+        data-select_wrapper={''}
         ref={spanRef}
         className={`${wrapperClassName} ${
-          widthFillAvailable ? "fill_available" : ""
+          widthFillAvailable ? 'fill_available' : ''
         }`}
         title={widthFillAvailable ? undefined : placeholder}
         data-placeholder={placeholder}
-        data-selected-value={""}
+        data-selected-value={''}
         data-dyn-style-name={`styl-${cssDynamicStyleAttrSelector}`}
       >
         <select
@@ -346,7 +347,7 @@ const SBox = React.forwardRef(
           onBlur={onBlur}
           onChange={onChange}
           defaultValue={
-            !props.value && defaultValue !== "" ? defaultValue : undefined
+            !props.value && defaultValue !== '' ? defaultValue : undefined
           }
           ref={$ref}
         >
@@ -361,11 +362,7 @@ const SBox = React.forwardRef(
   }
 );
 
-const Option = ({
-  value,
-  children,
-  ...props
-}: ComponentProps<"option">) => {
+const Option = ({ value, children, ...props }: ComponentProps<'option'>) => {
   return (
     <option {...props} value={value}>
       {children}
@@ -373,10 +370,7 @@ const Option = ({
   );
 };
 
-const OptionGroup = ({
-  children,
-  ...props
-}: ComponentProps<"optgroup">) => {
+const OptionGroup = ({ children, ...props }: ComponentProps<'optgroup'>) => {
   return <optgroup {...props}>{children}</optgroup>;
 };
 
@@ -387,7 +381,6 @@ type SelectBoxProps = ComponentProps<typeof SelectBox>;
 export type { SelectBoxProps };
 
 export default SelectBox;
-
 
 /*
         <SelectBox

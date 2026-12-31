@@ -1,4 +1,4 @@
-import React, { SVGAttributes } from "react";
+import React, { SVGAttributes } from 'react';
 
 interface ChevronIconProps extends SVGAttributes<SVGElement> {
   iconSize?: number;
@@ -9,7 +9,7 @@ interface ChevronIconProps extends SVGAttributes<SVGElement> {
 
 export const ChevronIcon = ({
   iconSize = 8,
-  iconFill = "currentColor",
+  iconFill = 'currentColor',
   iconOpacity = 0.6063,
   ...props
 }: ChevronIconProps) => {

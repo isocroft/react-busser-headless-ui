@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect } from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-import { useSharedStyle, useGenericId } from "../../_shared/hooks";
+import { hasChildren } from '../../_shared/helpers';
+import { useSharedStyle, useGenericId } from '../../_shared/hooks';
 
-import type { Ref, CSSProperties, ComponentPropsWithRef } from "react";
+import type { Ref, CSSProperties, ComponentPropsWithRef } from 'react';
 
-import { EllipseIcon } from "./assets/EllipseIcon";
+import { EllipseIcon } from './assets/EllipseIcon';
 
 const SwitchBox = React.forwardRef(
   (
@@ -14,27 +14,27 @@ const SwitchBox = React.forwardRef(
       children,
       widgetSize = 16,
       tabIndex = 0,
-      activeText = "",
-      inactiveText = "",
-      wrapperClassName = "",
-      labelClassName = "",
-      className = "",
-      labelPosition = "beforeInput",
+      activeText = '',
+      inactiveText = '',
+      wrapperClassName = '',
+      labelClassName = '',
+      className = '',
+      labelPosition = 'beforeInput',
       wrapperStyle,
       onChange,
       ...props
     }: Pick<
-      ComponentPropsWithRef<"input">,
-      | "checked"
-      | "disabled"
-      | "required"
-      | "readOnly"
-      | "onChange"
-      | "defaultChecked"
-      | "onBlur"
-      | "className"
-      | "name"
-      | "id"
+      ComponentPropsWithRef<'input'>,
+      | 'checked'
+      | 'disabled'
+      | 'required'
+      | 'readOnly'
+      | 'onChange'
+      | 'defaultChecked'
+      | 'onBlur'
+      | 'className'
+      | 'name'
+      | 'id'
     > & {
       tabIndex?: number;
       children?: React.ReactNode;
@@ -44,11 +44,11 @@ const SwitchBox = React.forwardRef(
       wrapperClassName?: string;
       wrapperStyle?: CSSProperties;
       labelClassName?: string;
-      labelPosition?: "beforeInput" | "afterInput";
+      labelPosition?: 'beforeInput' | 'afterInput';
     },
     ref: Ref<HTMLInputElement>
   ) => {
-    const STYLESHEET_ID = "react-busser-headless-ui_switch";
+    const STYLESHEET_ID = 'react-busser-headless-ui_switch';
     const switchStyleId = useGenericId();
     const BASE_CSS = `
       :root {
@@ -176,34 +176,38 @@ const SwitchBox = React.forwardRef(
 
       document.documentElement.style.setProperty(
         `--switch-wrapper-box-${switchStyleId}-font-size`,
-        (dimension / factor).toFixed(4) + "em"
+        (dimension / factor).toFixed(4) + 'em'
       );
     }, [widgetSize, switchStyleId]);
 
     return (
-      <div className={wrapperClassName} style={wrapperStyle} tabIndex={tabIndex}>
+      <div
+        className={wrapperClassName}
+        style={wrapperStyle}
+        tabIndex={tabIndex}
+      >
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "beforeInput" && (
+          : (labelPosition === 'beforeInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(
                       children as React.ReactElement<{
                         required: boolean;
-                        "data-switch-active-text": string;
-                        "data-switch-inactive-text": string;
+                        'data-switch-active-text': string;
+                        'data-switch-inactive-text': string;
                       }>,
                       {
                         required: props.required,
-                        "data-switch-active-text": activeText,
-                        "data-switch-inactive-text": inactiveText,
+                        'data-switch-active-text': activeText,
+                        'data-switch-inactive-text': inactiveText,
                       }
                     )
                   : null}
               </label>
             )) ||
             null}
-        <p className={"switch_wrapper-box"}>
+        <p className={'switch_wrapper-box'}>
           <EllipseIcon size={widgetSize} />
           <input
             {...props}
@@ -218,24 +222,18 @@ const SwitchBox = React.forwardRef(
             ) => {
               const status = event.target.checked;
               if (status) {
-                if (
-                  activeText !== "" &&
-                  typeof activeText === "string"
-                ) {
+                if (activeText !== '' && typeof activeText === 'string') {
                   /* @ts-ignore */
                   event.currentValue = activeText;
                 }
               } else {
-                if (
-                  inactiveText !== "" &&
-                  typeof inactiveText === "string"
-                ) {
+                if (inactiveText !== '' && typeof inactiveText === 'string') {
                   /* @ts-ignore */
                   event.currentValue = inactiveText;
                 }
               }
 
-              if (typeof onChange === "function") {
+              if (typeof onChange === 'function') {
                 return onChange(event);
               }
             }}
@@ -247,22 +245,22 @@ const SwitchBox = React.forwardRef(
         </p>
         {hasChildren(children, 0)
           ? null
-          : (labelPosition === "afterInput" && (
+          : (labelPosition === 'afterInput' && (
               <label htmlFor={id} className={labelClassName}>
                 {hasChildren(children, 1)
                   ? React.cloneElement(
-                    children as React.ReactElement<{
-                      required: boolean;
-                      "data-switch-active-text": string;
-                      "data-switch-inactive-text": string;
-                    }>,
-                    {
-                      required: props.required,
-                      "data-switch-active-text": activeText,
-                      "data-switch-inactive-text": inactiveText,
-                    }
-                  )
-                : null}
+                      children as React.ReactElement<{
+                        required: boolean;
+                        'data-switch-active-text': string;
+                        'data-switch-inactive-text': string;
+                      }>,
+                      {
+                        required: props.required,
+                        'data-switch-active-text': activeText,
+                        'data-switch-inactive-text': inactiveText,
+                      }
+                    )
+                  : null}
               </label>
             )) ||
             null}
@@ -270,7 +268,6 @@ const SwitchBox = React.forwardRef(
     );
   }
 );
-
 
 export const SwitchWidgetSizes = {
   TINY: 16,

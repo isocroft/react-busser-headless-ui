@@ -1,12 +1,12 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState } from 'react';
 
-import InputBox from "../../subatoms/InputBox";
-import ClipboardButton from "../../atoms/ClipboardButton";
+import InputBox from '../../subatoms/InputBox';
+import ClipboardButton from '../../atoms/ClipboardButton';
 
-import { hasChildren, isSubChild } from "../../_shared/helpers";
+import { hasChildren, isSubChild } from '../../_shared/helpers';
 
-import type { InputBoxProps } from "../../subatoms/InputBox";
-import type { ClipboardButtonProps } from "../../atoms/ClipboardButton";
+import type { InputBoxProps } from '../../subatoms/InputBox';
+import type { ClipboardButtonProps } from '../../atoms/ClipboardButton';
 
 const useCurrentValue = (defaultValue: string) => {
   const [value, setValue] = useState<string>(defaultValue);
@@ -33,14 +33,14 @@ const useCurrentValue = (defaultValue: string) => {
 };
 
 const ClipBoardInput = ({
-  defaultValue = "",
+  defaultValue = '',
   ...props
-}: Omit<InputBoxProps, "onChange" | "type" | "children">) => {
+}: Omit<InputBoxProps, 'onChange' | 'type' | 'children'>) => {
   const stringDdefaultValue = defaultValue as string;
   return (
     <InputBox
       {...props}
-      type={"text"}
+      type={'text'}
       defaultValue={defaultValue}
       readOnly={stringDdefaultValue.length > 0}
     />
@@ -51,21 +51,21 @@ const ClipDataBox = ({
   defaultValue,
   children,
   ...props
-}: React.ComponentProps<"div"> & { defaultValue: string }) => {
+}: React.ComponentProps<'div'> & { defaultValue: string }) => {
   const [value] = useCurrentValue(defaultValue);
   const renderChildren = ($children: React.ReactNode) => {
     const childrenProps = React.Children.map($children, (child) => {
       switch (true) {
-        case React.isValidElement(child) && isSubChild(child, "ClipBoardInput"):
+        case React.isValidElement(child) && isSubChild(child, 'ClipBoardInput'):
           return React.cloneElement(
-            child as React.ReactElement<Omit<InputBoxProps, "onChange">>,
+            child as React.ReactElement<Omit<InputBoxProps, 'onChange'>>,
             {
               defaultValue: value,
             }
           );
           break;
         case React.isValidElement(child) &&
-          isSubChild(child, "ClipboardButton"):
+          isSubChild(child, 'ClipboardButton'):
           return React.cloneElement(
             child as React.ReactElement<ClipboardButtonProps>,
             {

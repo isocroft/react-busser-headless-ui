@@ -1,16 +1,16 @@
-import React, { useRef, useState, useCallback, useEffect } from "react";
-import { useOutsideClick, useIsFirstRender } from "react-busser";
-import { DayPicker, DateRange } from "react-day-picker";
-import { format, isValid, parse } from "date-fns";
+import React, { useRef, useState, useCallback, useEffect } from 'react';
+import { useIsFirstRender } from 'react-busser';
+import { DayPicker, /**DateRange**/ } from 'react-day-picker';
+import { format, isValid, parse } from 'date-fns';
 
-import Button from "../../subatoms/Button";
-import TextBox from "../../subatoms/TextBox";
-import PopoverBox from "../../atoms/PopoverBox";
+import Button from '../../subatoms/Button';
+import TextBox from '../../subatoms/TextBox';
+import PopoverBox from '../../atoms/PopoverBox';
 
-import type { TextBoxProps } from "../../subatoms/TextBox";
-import type { ButtonProps } from "../../subatoms/Button";
+import type { TextBoxProps } from '../../subatoms/TextBox';
+import type { ButtonProps } from '../../subatoms/Button';
 
-import { hasChildren, isSubChild } from "../../_shared/helpers";
+import { hasChildren, isSubChild } from '../../_shared/helpers';
 
 const SingleDateInput = ({
   onChange,
@@ -18,7 +18,7 @@ const SingleDateInput = ({
   ...props
 }: Omit<
   TextBoxProps,
-  "labelPosition" | "valueSync" | "ref" | "onChange" | "as"
+  'labelPosition' | 'valueSync' | 'ref' | 'onChange' | 'as'
 > & {
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }) => {
@@ -27,13 +27,13 @@ const SingleDateInput = ({
     const onCalendarInputValue = (e: Event & { currentValue: string }) => {
       /* @NOTE: Programmatically trigger a `change` event on a <input> tag */
       /* @CHECK: https://github.com/facebook/react/issues/19678#issuecomment-679044981 */
-      const programmaticChangeEvent = new Event("input", { bubbles: true });
+      const programmaticChangeEvent = new Event('input', { bubbles: true });
       const setInputValue = Object.getOwnPropertyDescriptor(
         HTMLInputElement.prototype,
-        "value"
+        'value'
       )!.set;
 
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setInputValue.call(textBoxRef.current, e.currentValue);
         if (textBoxRef.current !== null) {
           textBoxRef.current.dispatchEvent(programmaticChangeEvent);
@@ -49,24 +49,24 @@ const SingleDateInput = ({
 
     if (textBoxRef.current && textBoxRef.current.form) {
       textBoxRef.current.form.addEventListener(
-        "submit",
+        'submit',
         onFormSubmitValidityCheck
       );
     }
     /* @ts-ignore */
-    window.addEventListener("calendarinputvalue", onCalendarInputValue, false);
+    window.addEventListener('calendarinputvalue', onCalendarInputValue, false);
 
     return () => {
       if (textBoxRef.current && textBoxRef.current.form) {
         textBoxRef.current.form.removeEventListener(
-          "submit",
+          'submit',
           onFormSubmitValidityCheck
         );
       }
 
       /* @ts-ignore */
       window.removeEventListener(
-        "calendarinputvalue",
+        'calendarinputvalue',
         onCalendarInputValue,
         false
       );
@@ -87,7 +87,7 @@ const SingleDateInput = ({
     <TextBox
       {...props}
       as="input"
-      defaultValue={isFirstRender ? "" : value}
+      defaultValue={isFirstRender ? '' : value}
       tabIndex={-1}
       data-calendar-value={value}
       onChange={(
@@ -102,12 +102,12 @@ const SingleDateInput = ({
 const SingleDateButton = ({
   children,
   Placeholder,
-  placeholderPosition = "beforeContents",
+  placeholderPosition = 'beforeContents',
   onDateChange,
   ...props
-}: Omit<ButtonProps, "ref"> & {
+}: Omit<ButtonProps, 'ref'> & {
   onDateChange?: (date: Date) => void;
-  placeholderPosition: "beforeContents" | "afterContents";
+  placeholderPosition: 'beforeContents' | 'afterContents';
   Placeholder: string | React.FunctionComponent<{ valueString: string }>;
 }) => {
   const [dateString, setDateString] = React.useState<string | undefined>();
@@ -117,12 +117,12 @@ const SingleDateButton = ({
     };
 
     /* @ts-ignore */
-    window.addEventListener("calendarinputvalue", onCalendarInputValue, false);
+    window.addEventListener('calendarinputvalue', onCalendarInputValue, false);
 
     return () => {
       /* @ts-ignore */
       window.removeEventListener(
-        "calendarinputvalue",
+        'calendarinputvalue',
         onCalendarInputValue,
         false
       );
@@ -130,7 +130,7 @@ const SingleDateButton = ({
   }, []);
 
   useEffect(() => {
-    if (typeof onDateChange === "function") {
+    if (typeof onDateChange === 'function') {
       onDateChange(new Date());
     }
   }, [dateString, onDateChange]);
@@ -139,8 +139,8 @@ const SingleDateButton = ({
     $Placeholder: string | React.FunctionComponent<{ valueString: string }>,
     dateString?: string
   ) => {
-    if (typeof dateString === "undefined") {
-      if (typeof $Placeholder === "string") {
+    if (typeof dateString === 'undefined') {
+      if (typeof $Placeholder === 'string') {
         return $Placeholder;
       }
     } else {
@@ -151,11 +151,11 @@ const SingleDateButton = ({
   };
   return (
     <Button data-calendar-value="" {...props}>
-      {placeholderPosition === "beforeContents"
+      {placeholderPosition === 'beforeContents'
         ? renderPlaceholder(Placeholder, dateString)
         : null}
       {children}
-      {placeholderPosition === "afterContents"
+      {placeholderPosition === 'afterContents'
         ? renderPlaceholder(Placeholder, dateString)
         : null}
     </Button>
@@ -164,30 +164,30 @@ const SingleDateButton = ({
 
 const CalendarBox = ({
   children,
-  dateFormat = "mm/dd/yyyy",
-  mode = "single",
-  captionLayout = "label",
+  dateFormat = 'mm/dd/yyyy',
+  mode = 'single',
+  captionLayout = 'label',
   min,
   max,
   reverseMonths,
   tabIndex = 0,
   numberOfMonths = 1,
   showOutsideDays = false,
-  wrapperClassName = "",
+  wrapperClassName = '',
   pagedNavigation = false,
-  className = "",
+  className = '',
   classNames = {},
   required,
   ...props
-}: React.ComponentPropsWithoutRef<"section"> &
-  Pick<React.ComponentProps<"input">, "tabIndex"> & {
-    dateFormat?: "mm/dd/yyyy" | "dd/mm/yy";
+}: React.ComponentPropsWithoutRef<'section'> &
+  Pick<React.ComponentProps<'input'>, 'tabIndex'> & {
+    dateFormat?: 'mm/dd/yyyy' | 'dd/mm/yy';
     reverseMonths?: boolean;
     min?: number;
     max?: number;
-    mode?: "single" | "multiple"; // | "range"; @TODO:
+    mode?: 'single' | 'multiple'; // | "range"; @TODO:
     required?: boolean;
-    captionLayout?: "label" | "dropdown";
+    captionLayout?: 'label' | 'dropdown';
     showOutsideDays?: boolean;
     numberOfMonths?: number;
     pagedNavigation?: boolean;
@@ -223,21 +223,21 @@ const CalendarBox = ({
     if (popoverBoxRef.current !== null) {
       const wrapper = popoverBoxRef.current;
       if (wrapper !== null) {
-        const dateInput = wrapper.querySelector("input[data-calendar-value]")!;
+        const dateInput = wrapper.querySelector('input[data-calendar-value]')!;
         if (dateInput !== null) {
-          dateInput.setAttribute("placeholder", dateFormat);
-          const dateValue = dateInput.getAttribute("data-calendar-value") || "";
+          dateInput.setAttribute('placeholder', dateFormat);
+          const dateValue = dateInput.getAttribute('data-calendar-value') || '';
           if (
             !dateValue ||
-            dateValue.includes("-") ||
-            !dateValue.includes("/")
+            dateValue.includes('-') ||
+            !dateValue.includes('/')
           ) {
             console.error(
               `react-busser-headless-ui: <CalendarBox /> component error; dateValue: "${dateValue}" doesn't match dateFormat: "${dateFormat}"`
             );
           }
 
-          const event = new Event("calendarinputvalue");
+          const event = new Event('calendarinputvalue');
           /* @ts-ignore */
           event.currentValue = dateValue;
           window.dispatchEvent(event);
@@ -262,8 +262,8 @@ const CalendarBox = ({
     const focusedElement = event.target as HTMLInputElement;
 
     if (
-      focusedElement.tagName !== "INPUT" &&
-      focusedElement.tagName !== "BUTTON"
+      focusedElement.tagName !== 'INPUT' &&
+      focusedElement.tagName !== 'BUTTON'
     ) {
       if (!event.isDefaultPrevented()) {
         event.preventDefault();
@@ -279,15 +279,15 @@ const CalendarBox = ({
     }
   ) => {
     //const calendarRoot = event.currentTarget.firstElementChild;
-    const calendarTable = event.currentTarget.getElementsByTagName("table")[0];
+    const calendarTable = event.currentTarget.getElementsByTagName('table')[0];
     let calendarTableHead: HTMLElement | null;
     if (calendarTable !== null) {
-      calendarTableHead = calendarTable.getElementsByTagName("thead")[0];
+      calendarTableHead = calendarTable.getElementsByTagName('thead')[0];
       if (calendarTableHead !== null) {
         if (
           (!calendarTable.contains(event.target) ||
             calendarTableHead.contains(event.target)) &&
-          event.target.tagName !== "BUTTON"
+          event.target.tagName !== 'BUTTON'
         ) {
           //event.stopPropagation();
         }
@@ -296,9 +296,9 @@ const CalendarBox = ({
   };
 
   const dateRegexMap = {
-    "mm/dd/yyyy":
+    'mm/dd/yyyy':
       /^(?:[0][1-9]|[1][1-2])\/(?:[0][1-9]|[1-2][0-9]|[3][0-1])\/(?:[1][9]([2][5-9]|[3-9][0-9])|[2][0][0-2][0-5])$/,
-    "dd/mm/yy":
+    'dd/mm/yy':
       /^(?:[0][1-9]|[1-2][0-9]|[3][0-1])\/(?:[0][1-9]|[1][1-2])\/([2][5-9]|[3-9][0-9]|[0-2][0-5])$/,
   } as const;
 
@@ -318,9 +318,9 @@ const CalendarBox = ({
             `Please, fill in a valid date using format: ${dateFormat}`
           );
         }
-        inputElem.setAttribute("aria-invalid", "true");
+        inputElem.setAttribute('aria-invalid', 'true');
       } else {
-        inputElem.setAttribute("aria-invalid", "false");
+        inputElem.setAttribute('aria-invalid', 'false');
       }
     }
   };
@@ -330,13 +330,13 @@ const CalendarBox = ({
   ) => {
     const parsedDate = parse(
       event.target.value,
-      dateFormat.replace("mm", "MM"),
+      dateFormat.replace('mm', 'MM'),
       new Date()
     );
 
     if (isValid(parsedDate)) {
       setSelectedSingleDate(parsedDate);
-      if (mode === "single") {
+      if (mode === 'single') {
         setMonth(parsedDate);
       }
     } else {
@@ -347,25 +347,25 @@ const CalendarBox = ({
   const handleSingleDayPickerSelect = (date: Date) => {
     const setInputValue = Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,
-      "value"
+      'value'
     )!.set;
 
     if (!date || !(date instanceof Date)) {
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setTimeout(() => {
-          const event = new Event("calendarinputvalue");
+          const event = new Event('calendarinputvalue');
           /* @ts-ignore */
-          event.currentValue = "";
+          event.currentValue = '';
           window.dispatchEvent(event);
         }, 0);
       }
       setSelectedSingleDate(undefined);
     } else {
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setTimeout(() => {
-          const event = new Event("calendarinputvalue");
+          const event = new Event('calendarinputvalue');
           /* @ts-ignore */
-          event.currentValue = format(date, dateFormat.replace("mm", "MM"));
+          event.currentValue = format(date, dateFormat.replace('mm', 'MM'));
           window.dispatchEvent(event);
         }, 0);
       }
@@ -377,25 +377,25 @@ const CalendarBox = ({
   const handleMultipleDayPickerSelect = (date: Date[]) => {
     const setInputValue = Object.getOwnPropertyDescriptor(
       HTMLInputElement.prototype,
-      "value"
+      'value'
     )!.set;
 
     if (!date) {
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setTimeout(() => {
-          const event = new Event("calendarinputvalue");
+          const event = new Event('calendarinputvalue');
           /* @ts-ignore */
-          event.currentValue = "";
+          event.currentValue = '';
           window.dispatchEvent(event);
         }, 0);
       }
       setSelectedMultipleDate(undefined);
     } else {
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setTimeout(() => {
-          const event = new Event("calendarinputvalue");
+          const event = new Event('calendarinputvalue');
           /* @ts-ignore */
-          event.currentValue = format(date[0], dateFormat.replace("mm", "MM"));
+          event.currentValue = format(date[0], dateFormat.replace('mm', 'MM'));
           window.dispatchEvent(event);
         }, 0);
       }
@@ -408,7 +408,7 @@ const CalendarBox = ({
   return (
     <PopoverBox
       {...props}
-      aria-label={"calendar-box-wrapper"}
+      aria-label={'calendar-box-wrapper'}
       tabIndex={tabIndex}
       className={wrapperClassName ? wrapperClassName : undefined}
       ref={popoverBoxRef}
@@ -422,26 +422,26 @@ const CalendarBox = ({
         onKeyUp={onInput}
       >
         {hasChildren(children, 1) &&
-        (isSubChild(onlyChild, "SingleDateInput") ||
-          isSubChild(onlyChild, "SingleDateButton"))
+        (isSubChild(onlyChild, 'SingleDateInput') ||
+          isSubChild(onlyChild, 'SingleDateButton'))
           ? children
           : null}
       </PopoverBox.Trigger>
       <PopoverBox.Content onPointerUp={onPointerUp}>
         <DayPicker
-          mode={mode === "single" ? (mode as "single") : (mode as "multiple")}
+          mode={mode === 'single' ? (mode as 'single') : (mode as 'multiple')}
           captionLayout={captionLayout}
           required={required}
-          role={"application"}
-          aria-label={props["aria-label"]}
+          role={'application'}
+          aria-label={props['aria-label']}
           month={month}
-          min={mode === "single" || mode === "multiple" ? undefined : min}
-          max={mode === "single" || mode === "multiple" ? undefined : max}
+          min={mode === 'single' || mode === 'multiple' ? undefined : min}
+          max={mode === 'single' || mode === 'multiple' ? undefined : max}
           reverseMonths={reverseMonths}
           onMonthChange={setMonth}
           /* @ts-ignore */
           selected={
-            mode === "single" ? selectedSingleDate : selectedMultipleDate
+            mode === 'single' ? selectedSingleDate : selectedMultipleDate
           }
           classNames={classNames}
           numberOfMonths={numberOfMonths}
@@ -449,7 +449,7 @@ const CalendarBox = ({
           pagedNavigation={pagedNavigation}
           /* @ts-ignore */
           onSelect={
-            mode === "single"
+            mode === 'single'
               ? handleSingleDayPickerSelect
               : handleMultipleDayPickerSelect
           }

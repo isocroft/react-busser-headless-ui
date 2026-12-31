@@ -1,4 +1,4 @@
-import React, { SVGAttributes } from "react";
+import React, { SVGAttributes } from 'react';
 
 interface MarkIconProps extends SVGAttributes<SVGElement> {
   size?: number;
@@ -8,28 +8,28 @@ interface MarkIconProps extends SVGAttributes<SVGElement> {
 
 export const MarkIcon = ({
   size = 16,
-  iconFill = "#0fE1ab",
-  iconStroke = "currentColor",
+  iconFill = '#0fE1ab',
+  iconStroke = 'currentColor',
   ...props
 }: MarkIconProps) => {
   const translateXMap: Record<string, number> = {
-    "16": 2,
-    "17": 1.8,
-    "18": 1.4,
-    "19": 1.2,
-    "20": 0.8,
-    "21": 0.5,
-    "22": 0.2,
-    "23": -0.5,
-    "24": -0.2,
-    "25": -1.0,
-    "26": -1.1,
-    "27": -1.4,
-    "28": -1.7,
-    "29": -1.9,
-    "30": -2.2,
-    "31": -2.5,
-    "32": -2.7,
+    '16': 2,
+    '17': 1.8,
+    '18': 1.4,
+    '19': 1.2,
+    '20': 0.8,
+    '21': 0.5,
+    '22': 0.2,
+    '23': -0.5,
+    '24': -0.2,
+    '25': -1.0,
+    '26': -1.1,
+    '27': -1.4,
+    '28': -1.7,
+    '29': -1.9,
+    '30': -2.2,
+    '31': -2.5,
+    '32': -2.7,
   };
   return (
     <svg

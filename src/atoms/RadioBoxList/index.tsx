@@ -1,11 +1,11 @@
-import React, { useRef, useCallback, useEffect } from "react";
+import React, { useRef, useCallback } from 'react';
 
-import { hasChildren, isSubChild } from "../../_shared/helpers";
-import { useSharedStyle } from "../../_shared/hooks";
+import { hasChildren, isSubChild } from '../../_shared/helpers';
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, CSSProperties, ComponentPropsWithRef } from "react";
+import type { FC, CSSProperties, ComponentPropsWithRef } from 'react';
 
-import { CircleIcon } from "../../subatoms/RadioBox/assets/CircleIcon";
+import { CircleIcon } from '../../subatoms/RadioBox/assets/CircleIcon';
 
 type CustomElementTagProps<T extends React.ElementType> =
   ComponentPropsWithRef<T> & {
@@ -13,7 +13,7 @@ type CustomElementTagProps<T extends React.ElementType> =
   };
 
 type RadioBoxListControlProps = {
-  displayStyle?: "transparent" | "adjusted";
+  displayStyle?: 'transparent' | 'adjusted';
   labelClassName?: string;
   wrapperClassName?: string;
   wrapperStyle?: CSSProperties;
@@ -21,8 +21,8 @@ type RadioBoxListControlProps = {
   radioIconStrokeColor?: string;
   radioIconSize?: number;
 } & Omit<
-  React.ComponentProps<"input">,
-  "type" | "value" | "placeholder" | "crossOrigin"
+  React.ComponentProps<'input'>,
+  'type' | 'value' | 'placeholder' | 'crossOrigin'
 >;
 
 const Option: FC<
@@ -33,16 +33,16 @@ const Option: FC<
       event: React.ChangeEvent<HTMLInputElement>,
       selectedValue: string
     ) => void;
-  } & Omit<RadioBoxListControlProps, "onChange">
+  } & Omit<RadioBoxListControlProps, 'onChange'>
 > = ({
   value,
   selected = false,
   name,
   id,
-  wrapperClassName = "",
-  labelClassName = "",
-  className = "",
-  displayStyle = "transparent",
+  wrapperClassName = '',
+  labelClassName = '',
+  className = '',
+  displayStyle = 'transparent',
   wrapperStyle,
   radioIconFillColor,
   radioIconStrokeColor,
@@ -55,7 +55,7 @@ const Option: FC<
   const onChangeHandler = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       if (event.target.checked) {
-        if (typeof onChange === "function") {
+        if (typeof onChange === 'function') {
           if (value) {
             onChange(event, value);
           }
@@ -67,7 +67,10 @@ const Option: FC<
   );
 
   return (
-    <div className={wrapperClassName ? wrapperClassName : ""} style={wrapperStyle}>
+    <div
+      className={wrapperClassName ? wrapperClassName : ''}
+      style={wrapperStyle}
+    >
       <span
         className={`
           radio_control-icon-box ${className}
@@ -80,15 +83,15 @@ const Option: FC<
           {...props}
           value={value}
           data-display-style={displayStyle}
-          className={"radio_hidden-input"}
+          className={'radio_hidden-input'}
           onChange={onChangeHandler}
           onBlur={onBlur}
           checked={selected}
         />
-        {typeof radioIconSize === "number" ? (
+        {typeof radioIconSize === 'number' ? (
           <CircleIcon
             size={radioIconSize}
-            iconFill={selected ? radioIconFillColor : "transparent"}
+            iconFill={selected ? radioIconFillColor : 'transparent'}
             iconStroke={radioIconStrokeColor}
           />
         ) : null}
@@ -110,18 +113,18 @@ const Option: FC<
 };
 
 const RadioBoxList = <L extends { text: string; value: string }>({
-  as: Component = "div",
-  className = "",
+  as: Component = 'div',
+  className = '',
   name,
   list = [],
   tabIndex = 0,
   onChange,
   onBlur,
   children,
-  wrapperClassName = "",
-  labelClassName = "",
-  displayStyle = "transparent",
-  radioDefaultValue = "",
+  wrapperClassName = '',
+  labelClassName = '',
+  displayStyle = 'transparent',
+  radioDefaultValue = '',
   radioIconFillColor,
   radioIconStrokeColor,
   required,
@@ -130,16 +133,16 @@ const RadioBoxList = <L extends { text: string; value: string }>({
   ...props
 }: Pick<
   RadioBoxListControlProps,
-  | "name"
-  | "disabled"
-  | "required"
-  | "onBlur"
-  | "radioIconSize"
-  | "radioIconStrokeColor"
-  | "radioIconFillColor"
-  | "wrapperClassName"
-  | "labelClassName"
-  | "displayStyle"
+  | 'name'
+  | 'disabled'
+  | 'required'
+  | 'onBlur'
+  | 'radioIconSize'
+  | 'radioIconStrokeColor'
+  | 'radioIconFillColor'
+  | 'wrapperClassName'
+  | 'labelClassName'
+  | 'displayStyle'
 > & {
   radioDefaultValue?: string;
   onChange?: (
@@ -150,11 +153,11 @@ const RadioBoxList = <L extends { text: string; value: string }>({
   ) => void;
   list?: Array<L>;
   tabIndex?: number;
-} & CustomElementTagProps<"div" | "section"> &
-  Omit<React.ComponentProps<"div">, "align">) => {
+} & CustomElementTagProps<'div' | 'section'> &
+  Omit<React.ComponentProps<'div'>, 'align'>) => {
   const radioValue = useRef<string>(radioDefaultValue);
 
-  const STYLESHEET_ID = "react-busser-headless-ui_radio";
+  const STYLESHEET_ID = 'react-busser-headless-ui_radio';
   const BASE_CSS = `
       .radio_wrapper-box {
         position: static;
@@ -203,7 +206,7 @@ const RadioBoxList = <L extends { text: string; value: string }>({
   useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
   const childrenProps = React.Children.map(children, (child) => {
-    if (!React.isValidElement(child) || !isSubChild(child, "Option")) {
+    if (!React.isValidElement(child) || !isSubChild(child, 'Option')) {
       return null;
     }
 
@@ -218,7 +221,7 @@ const RadioBoxList = <L extends { text: string; value: string }>({
             event: React.ChangeEvent<HTMLInputElement>,
             selectedValue: string
           ) => void;
-        } & Omit<RadioBoxListControlProps, "onChange">
+        } & Omit<RadioBoxListControlProps, 'onChange'>
       >,
       {
         onChange: (
@@ -229,12 +232,12 @@ const RadioBoxList = <L extends { text: string; value: string }>({
           /* @ts-ignore */
           event.currentValue = selectedValue;
 
-          if (typeof onChange === "function") {
+          if (typeof onChange === 'function') {
             onChange(event);
           }
         },
         onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
-          if (typeof onBlur === "function") {
+          if (typeof onBlur === 'function') {
             onBlur(event);
           }
         },
@@ -256,7 +259,7 @@ const RadioBoxList = <L extends { text: string; value: string }>({
   return (
     <Component
       {...props}
-      className={`radio_wrapper-box${className ? ` ${className}` : ""}`}
+      className={`radio_wrapper-box${className ? ` ${className}` : ''}`}
       tabIndex={tabIndex}
     >
       {hasChildren(children, 0)
@@ -270,12 +273,12 @@ const RadioBoxList = <L extends { text: string; value: string }>({
                   radioValue.current = selectedValue;
                   /* @ts-ignore */
                   event.currentValue = selectedValue;
-                  if (typeof onChange === "function") {
+                  if (typeof onChange === 'function') {
                     return onChange(event);
                   }
                 }}
                 onBlur={(event) => {
-                  if (typeof onBlur === "function") {
+                  if (typeof onBlur === 'function') {
                     return onBlur(event);
                   }
                 }}

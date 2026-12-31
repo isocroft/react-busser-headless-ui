@@ -5,8 +5,39 @@ declare class Stringified<T> extends String {
 }
 
 declare global {
+
+  interface HTMLDialogElement extends HTMLElement {
+    open: boolean;
+    returnValue: string;
+    close(returnValue?: string): void;
+    show(): void;
+    showModal(): void;
+  }
+
+  var HTMLDialogElement: {
+    prototype: HTMLDialogElement;
+    new (): HTMLDialogElement;
+  };
+
+  interface WindowEventMap {
+    download: CustomEvent<void>;
+  }
+
   interface DocumentEventMap {
-    ["filezonedropaction"]: CustomEvent<{ files: FileList | null }>;
+    ['filezonedropaction']: CustomEvent<{ files: FileList | null }>;
+  }
+
+  interface ErrorOptions {
+    cause?: unknown;
+  }
+
+  interface Error {
+    cause?: unknown;
+  }
+
+  interface ErrorConstructor {
+    new (message?: string, options?: ErrorOptions): Error;
+    (message?: string, options?: ErrorOptions): Error;
   }
 
   interface IDBEventTarget extends EventTarget {
@@ -18,13 +49,23 @@ declare global {
   }
 
   interface DataTransfer {
-    dropEffect: "none" | "copy" | "link" | "move";
-    effectAllowed : "none" | "copy" | "copyLink" | "move";
-    setData: (format: string, data: string) => void
+    dropEffect: 'none' | 'copy' | 'link' | 'move';
+    effectAllowed:
+      | 'none'
+      | 'copy'
+      | 'link'
+      | 'move'
+      | 'copyLink'
+      | 'copyMove'
+      | 'linkMove'
+      | 'all'
+      | 'uninitialized';
+    setData: (format: string, data: string) => void;
   }
 
-  interface DragEvent extends Event { 
-    dataTransfer: DataTransfer
+  interface DragEvent extends Event {
+    /* @ts-ignore */
+    dataTransfer: DataTransfer;
   }
 
   interface File extends Blob {
@@ -41,16 +82,31 @@ declare global {
 
   interface Window {
     JSON: {
-      stringify<T>(
+      stringify<T extends unknown>(
         value: T,
         replacer?: (key: string, value: any) => any,
         space?: string | number
       ): string & Stringified<T>;
-      parse<T>(
+      parse(text: string, reviver?: (key: any, value: any) => any): any;
+      parse<T extends unknown>(
         text: string | Stringified<T>,
         reviver?: (key: any, value: any) => any
       ): T | null;
-      parse(text: string, reviver?: (key: any, value: any) => any): any;
     };
+    HTMLDialogElement: typeof HTMLDialogElement;
+  }
+
+  interface ImportMetaEnv {
+    BASE_URL: string;
+    MODE: string;
+    DEV: boolean;
+    PROD: boolean;
+    SSR: boolean;
+    [key: string]: any;
+  }
+
+  interface ImportMeta {
+    url: string;
+    readonly env: ImportMetaEnv;
   }
 }

@@ -1,12 +1,28 @@
-import React, { useState, useRef, useCallback, useContext, useEffect } from "react"; /* versions: v17.x, v18.x, v19.x */
-import { NavLink, useLocation } from "react-router-dom"; /* versions: v5.x, v6.x, v7.x */
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useContext,
+  useEffect,
+} from 'react'; /* versions: v17.x, v18.x, v19.x */
+import {
+  NavLink,
+  useLocation,
+} from 'react-router-dom'; /* versions: v5.x, v6.x, v7.x */
 
-import type { Ref, /* RefObject,*/ MutableRefObject } from "react";
-import type { CurrentPageTriggerDetail, PaginatorRenderProps } from "../../_shared/helpers";
+import type { Ref, /* RefObject,*/ MutableRefObject } from 'react';
+import type {
+  CurrentPageTriggerDetail,
+  PaginatorRenderProps,
+} from '../../_shared/helpers';
 
-import Button from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
 
-import { sprintf, hasRenderableChildren, PAGINATOR_EVENTS } from "../../_shared/helpers";
+import {
+  sprintf,
+  hasRenderableChildren,
+  PAGINATOR_EVENTS,
+} from '../../_shared/helpers';
 
 /*
   @INFO:
@@ -23,11 +39,10 @@ const isPlainLeftClick = (event: React.MouseEvent): boolean =>
 
 export interface PaginatorProps
   extends React.HTMLAttributes<HTMLElement>,
-    Omit<PaginatorRenderProps, "ref"> {
-}
+    Omit<PaginatorRenderProps, 'ref'> {}
 
 type BaseContextType = {
-  pageEventPrefix?: PaginatorProps["pageEventPrefix"];
+  pageEventPrefix?: PaginatorProps['pageEventPrefix'];
   /*
     @NOTE:
 
@@ -41,11 +56,7 @@ type BaseContextType = {
   getWrapperElementFromRoot: () => MutableRefObject<HTMLElement | null>;
 };
 
-type PaginatorContextType = Omit<
-PaginatorRenderProps,
-  "ref"
-> &
-  BaseContextType;
+type PaginatorContextType = Omit<PaginatorRenderProps, 'ref'> & BaseContextType;
 
 const PaginatorContext = React.createContext<PaginatorContextType | null>(null);
 
@@ -53,7 +64,7 @@ const usePaginatorPropsAsOptions = () => {
   const ctx = useContext(PaginatorContext);
 
   if (ctx === null) {
-    throw new Error("This component must be used inside <Paginator />");
+    throw new Error('This component must be used inside <Paginator />');
   }
 
   return ctx;
@@ -75,7 +86,7 @@ const PaginationRoot = React.forwardRef(
       pageSearchParamName,
       searchParams,
       canUseURLState,
-      pageEventPrefix = "",
+      pageEventPrefix = '',
       ...props
     }: PaginatorProps,
     ref: Ref<HTMLElement>
@@ -97,7 +108,7 @@ const PaginationRoot = React.forwardRef(
         */
         ____set({
           pageEventPrefix: undefined,
-          getWrapperElementFromRoot: () => ({ current: null })
+          getWrapperElementFromRoot: () => ({ current: null }),
         });
       };
     }, []);
@@ -113,18 +124,18 @@ const PaginationRoot = React.forwardRef(
       (node: HTMLElement | null) => {
         wrapperNodeRef.current = node;
 
-        if (typeof ref === "function") {
+        if (typeof ref === 'function') {
           ref(node);
-        } else if (ref !== null && ref instanceof Object && "current" in ref) {
+        } else if (ref !== null && ref instanceof Object && 'current' in ref) {
           (ref as MutableRefObject<HTMLElement | null>).current = node;
         }
-      /* eslint-disable-next-line react-hooks/exhaustive-deps */
+        /* eslint-disable-next-line react-hooks/exhaustive-deps */
       },
       [ref]
     );
 
     return (
-      <section {...props} role={"group"} ref={$ref}>
+      <section {...props} role={'group'} ref={$ref}>
         <PaginatorContext.Provider
           value={{
             currentPage,
@@ -150,39 +161,39 @@ const PaginationRoot = React.forwardRef(
   }
 );
 
-PaginationRoot.displayName = "Paginator";
+PaginationRoot.displayName = 'Paginator';
 
-interface CaptionProps extends Omit<React.ComponentProps<"p">, "children"> {
+interface CaptionProps extends Omit<React.ComponentProps<'p'>, 'children'> {
   textTemplate?: string;
 }
 
 const Caption: React.FC<CaptionProps> = ({
-  textTemplate = "Page %d of %d",
+  textTemplate = 'Page %d of %d',
   ...props
 }) => {
   const { currentPage, totalPageCount } = usePaginatorPropsAsOptions();
-  let captionText = "";
+  let captionText = '';
 
   try {
     captionText = sprintf(textTemplate, currentPage, totalPageCount);
   } catch (e) {
     if (e instanceof Error) {
       const $err = new TypeError(
-        e.message.replace("argument 1", "`textTemplate`")
+        e.message.replace('argument 1', '`textTemplate`')
       );
       $err.stack = e.stack;
-      throw new Error("<Paginator.Caption />: cannot render fully", {
+      throw new Error('<Paginator.Caption />: cannot render fully', {
         cause: $err,
       });
     }
-    captionText = "";
+    captionText = '';
   }
 
   return <p {...props}>{captionText}</p>;
 };
 
 const Content: React.FC<
-  React.PropsWithChildren<React.ComponentProps<"nav">>
+  React.PropsWithChildren<React.ComponentProps<'nav'>>
 > = ({ children, ...props }) => {
   return <nav {...props}>{children}</nav>;
 };
@@ -196,21 +207,21 @@ interface PageLinkProp {
   page: number;
   style?: React.CSSProperties;
   activeClassName?: string;
-  to?: string | Record<"hash" | "search" | "pathname", string>;
+  to?: string | Record<'hash' | 'search' | 'pathname', string>;
 }
 
 const PageLink: React.FC<
   PageLinkProp &
     (
-      | Omit<CustomElementTagProps<"a">, "href" | "style">
-      | Omit<CustomElementTagProps<typeof NavLink>, "to" | "style">
+      | Omit<CustomElementTagProps<'a'>, 'href' | 'style'>
+      | Omit<CustomElementTagProps<typeof NavLink>, 'to' | 'style'>
     )
 > = ({
   page,
-  className = "",
-  to = "",
-  activeClassName = "",
-  as: Component = "a",
+  className = '',
+  to = '',
+  activeClassName = '',
+  as: Component = 'a',
   ...props
 }) => {
   const {
@@ -224,9 +235,9 @@ const PageLink: React.FC<
   const [wrapperNodeRef] = useState(() => getWrapperElementFromRoot());
   const location = useLocation();
 
-  if (typeof page !== "number" || Number.isNaN(page)) {
-    throw new Error("<Paginator.PageLink />: cannot render fully", {
-      cause: new TypeError("`page` prop is not a number"),
+  if (typeof page !== 'number' || Number.isNaN(page)) {
+    throw new Error('<Paginator.PageLink />: cannot render fully', {
+      cause: new TypeError('`page` prop is not a number'),
     });
   }
 
@@ -242,14 +253,14 @@ const PageLink: React.FC<
 
   if (to) {
     toRoutePath =
-      typeof to === "string" ? to : `${to.pathname}${to.search}${to.hash}`;
+      typeof to === 'string' ? to : `${to.pathname}${to.search}${to.hash}`;
   }
 
-  const staticClassName = typeof className === "string" ? className : "";
+  const staticClassName = typeof className === 'string' ? className : '';
   const composedClassName =
-    [staticClassName, isCurrentPage ? activeClassName : ""]
+    [staticClassName, isCurrentPage ? activeClassName : '']
       .filter(Boolean)
-      .join(" ")
+      .join(' ')
       .trim() || undefined;
 
   const onPageLinkClick = (event: React.MouseEvent) => {
@@ -281,10 +292,13 @@ const PageLink: React.FC<
         Pass the current page number as `CustomEvent` property: `detail`.
       */
       node.dispatchEvent(
-        new CustomEvent<CurrentPageTriggerDetail>(pageEventPrefix+PAGINATOR_EVENTS.current, {
-          bubbles: false,
-          detail: { page },
-        })
+        new CustomEvent<CurrentPageTriggerDetail>(
+          pageEventPrefix + PAGINATOR_EVENTS.current,
+          {
+            bubbles: false,
+            detail: { page },
+          }
+        )
       );
     }
   };
@@ -292,19 +306,19 @@ const PageLink: React.FC<
   const { children, ...rest } = props;
   const hasOwnChildren = hasRenderableChildren(children);
 
-  return Component === "a" ? (
+  return Component === 'a' ? (
     <Component
       href={toRoutePath}
       className={composedClassName}
       {...rest}
       onClick={onPageLinkClick}
-      aria-current={isCurrentPage ? "page" : undefined}
+      aria-current={isCurrentPage ? 'page' : undefined}
       aria-disabled={isCurrentPage}
       data-index={String(page - 1)}
       data-page={String(page)}
       data-event={`${pageEventPrefix}:${pageSearchParamName}:${page}`}
     >
-      {hasOwnChildren && typeof children !== "function" ? children : page}
+      {hasOwnChildren && typeof children !== 'function' ? children : page}
     </Component>
   ) : (
     <Component
@@ -312,7 +326,7 @@ const PageLink: React.FC<
       className={composedClassName}
       {...rest}
       onClick={onPageLinkClick}
-      aria-current={isCurrentPage ? "page" : undefined}
+      aria-current={isCurrentPage ? 'page' : undefined}
       aria-disabled={isCurrentPage}
       data-index={String(page - 1)}
       data-page={String(page)}
@@ -324,18 +338,18 @@ const PageLink: React.FC<
 };
 
 interface ControlLinkProp {
-  kind: "prev" | "next";
+  kind: 'prev' | 'next';
   style?: React.CSSProperties;
-  to?: string | Record<"hash" | "search" | "pathname", string>;
+  to?: string | Record<'hash' | 'search' | 'pathname', string>;
 }
 
 const ControlLink: React.FC<
   ControlLinkProp &
     (
-      | Omit<CustomElementTagProps<"a">, "href" | "style">
-      | Omit<CustomElementTagProps<typeof NavLink>, "to" | "style">
+      | Omit<CustomElementTagProps<'a'>, 'href' | 'style'>
+      | Omit<CustomElementTagProps<typeof NavLink>, 'to' | 'style'>
     )
-> = ({ kind, to = "", className = "", as: Component = "a", ...props }) => {
+> = ({ kind, to = '', className = '', as: Component = 'a', ...props }) => {
   const {
     currentPage,
     searchParams,
@@ -350,13 +364,13 @@ const ControlLink: React.FC<
   const [wrapperNodeRef] = useState(() => getWrapperElementFromRoot());
   const location = useLocation();
 
-  if (kind !== "prev" && kind !== "next") {
-    throw new Error("<Paginator.ControlLink />: cannot render fully", {
+  if (kind !== 'prev' && kind !== 'next') {
+    throw new Error('<Paginator.ControlLink />: cannot render fully', {
       cause: new TypeError('`kind` prop must be either "prev" or "next"'),
     });
   }
 
-  const isPrev = kind === "prev";
+  const isPrev = kind === 'prev';
   const isDisabled = isPrev ? disablePrevButton : disableNextButton;
 
   const targetPage = isPrev
@@ -374,12 +388,12 @@ const ControlLink: React.FC<
 
   if (to) {
     toRoutePath =
-      typeof to === "string" ? to : `${to.pathname}${to.search}${to.hash}`;
+      typeof to === 'string' ? to : `${to.pathname}${to.search}${to.hash}`;
   }
 
   const textMap = {
-    prev: "Previous",
-    next: "Next",
+    prev: 'Previous',
+    next: 'Next',
   } as const;
 
   const onControlLinkClick = (event: React.MouseEvent) => {
@@ -410,34 +424,39 @@ const ControlLink: React.FC<
 
     if (node) {
       event.stopPropagation();
-      node.dispatchEvent(new CustomEvent(kind === "prev"
-      ? pageEventPrefix+PAGINATOR_EVENTS.prev
-      : pageEventPrefix+PAGINATOR_EVENTS.next, {
-        bubbles: false
-      }));
+      node.dispatchEvent(
+        new CustomEvent(
+          kind === 'prev'
+            ? pageEventPrefix + PAGINATOR_EVENTS.prev
+            : pageEventPrefix + PAGINATOR_EVENTS.next,
+          {
+            bubbles: false,
+          }
+        )
+      );
     }
   };
 
   const { children, ...rest } = props;
   const hasOwnChildren = hasRenderableChildren(children);
 
-  return Component === "a" ? (
+  return Component === 'a' ? (
     <Component
       href={toRoutePath}
-      className={typeof className === "string" ? className : undefined}
+      className={typeof className === 'string' ? className : undefined}
       {...rest}
       aria-disabled={isDisabled}
       onClick={onControlLinkClick}
       data-event={`${pageEventPrefix}:${pageSearchParamName}:${kind}`}
     >
-      {hasOwnChildren && typeof children !== "function"
+      {hasOwnChildren && typeof children !== 'function'
         ? children
         : textMap[kind]}
     </Component>
   ) : (
     <Component
       to={toRoutePath}
-      className={typeof className === "string" ? className : undefined}
+      className={typeof className === 'string' ? className : undefined}
       {...rest}
       aria-disabled={isDisabled}
       onClick={onControlLinkClick}
@@ -449,33 +468,39 @@ const ControlLink: React.FC<
 };
 
 interface PageSpanActivatorProps
-  extends Omit<React.ComponentProps<typeof Button>, "onClick"> {
-  kind: "prev" | "next";
+  extends Omit<React.ComponentProps<typeof Button>, 'onClick'> {
+  kind: 'prev' | 'next';
 }
 
 const PageSpanActivator: React.FC<PageSpanActivatorProps> = ({
   kind,
-  className = "",
+  className = '',
   children,
   ...props
 }) => {
-  const { pageEventPrefix, getWrapperElementFromRoot } = usePaginatorPropsAsOptions();
+  const { pageEventPrefix, getWrapperElementFromRoot } =
+    usePaginatorPropsAsOptions();
   const [wrapperNodeRef] = useState(() => getWrapperElementFromRoot());
 
   return (
     <Button
       {...props}
       className={className}
-      aria-label={kind === "prev" ? "Previous pages" : "Next pages"}
+      aria-label={kind === 'prev' ? 'Previous pages' : 'Next pages'}
       onClick={() => {
         const node = wrapperNodeRef.current;
 
         if (node) {
-          node.dispatchEvent(new CustomEvent(kind === "prev"
-          ? pageEventPrefix+PAGINATOR_EVENTS.prevSpan
-          : pageEventPrefix+PAGINATOR_EVENTS.nextSpan, {
-            bubbles: false
-          }));
+          node.dispatchEvent(
+            new CustomEvent(
+              kind === 'prev'
+                ? pageEventPrefix + PAGINATOR_EVENTS.prevSpan
+                : pageEventPrefix + PAGINATOR_EVENTS.nextSpan,
+              {
+                bubbles: false,
+              }
+            )
+          );
         }
       }}
     >
@@ -485,21 +510,21 @@ const PageSpanActivator: React.FC<PageSpanActivatorProps> = ({
 };
 
 const LinkGroup: React.FC<
-  React.PropsWithChildren<React.ComponentProps<"div">>
+  React.PropsWithChildren<React.ComponentProps<'div'>>
 > = ({ children, ...props }) => {
   return <div {...props}>{children}</div>;
 };
 
 interface RangeLinkProps
-  extends Omit<React.ComponentProps<typeof Content>, "children"> {
+  extends Omit<React.ComponentProps<typeof Content>, 'children'> {
   wrapperClassName?: string;
   currentPageActiveClassName?: string;
 }
 
 const RangeLinks: React.FC<RangeLinkProps> = ({
-  wrapperClassName = "",
-  className = "",
-  currentPageActiveClassName = "",
+  wrapperClassName = '',
+  className = '',
+  currentPageActiveClassName = '',
   ...props
 }) => {
   const {
@@ -519,7 +544,7 @@ const RangeLinks: React.FC<RangeLinkProps> = ({
       {showFirstPageButton ? (
         <PageLink
           as={NavLink}
-          key={"first_" + `${pageSearchParamName}_` + String(0)}
+          key={'first_' + `${pageSearchParamName}_` + String(0)}
           page={1}
           className={className}
           activeClassName={currentPageActiveClassName}
@@ -527,8 +552,8 @@ const RangeLinks: React.FC<RangeLinkProps> = ({
       ) : null}
       {showPrevPageSliceSpanButton ? (
         <PageSpanActivator
-          kind={"prev"}
-          key={`${pageSearchParamName}_` + "prev_span"}
+          kind={'prev'}
+          key={`${pageSearchParamName}_` + 'prev_span'}
           className={className}
         >
           <span>&hellip;</span>
@@ -538,7 +563,9 @@ const RangeLinks: React.FC<RangeLinkProps> = ({
         <PageLink
           as={NavLink}
           key={
-            `intermediate_${index}` + `${pageSearchParamName}_` + String(pageNumber - 1)
+            `intermediate_${index}` +
+            `${pageSearchParamName}_` +
+            String(pageNumber - 1)
           }
           page={pageNumber}
           className={className}
@@ -548,7 +575,7 @@ const RangeLinks: React.FC<RangeLinkProps> = ({
       {showNextPageSliceSpanButton ? (
         <PageSpanActivator
           kind="next"
-          key={`${pageSearchParamName}_` + "next_span"}
+          key={`${pageSearchParamName}_` + 'next_span'}
           className={className}
         >
           <span>&hellip;</span>
@@ -557,7 +584,7 @@ const RangeLinks: React.FC<RangeLinkProps> = ({
       {showLastPageButton ? (
         <PageLink
           as={NavLink}
-          key={"last_" + `${pageSearchParamName}_` + String(totalPageCount - 1)}
+          key={'last_' + `${pageSearchParamName}_` + String(totalPageCount - 1)}
           page={totalPageCount}
           className={className}
           activeClassName={currentPageActiveClassName}
@@ -625,7 +652,6 @@ const { props: paginatorProps } = useRenderScopedPaginatorProps({
 </Paginator>
 
 */
-
 
 /*
   

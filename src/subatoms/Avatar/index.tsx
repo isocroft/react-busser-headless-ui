@@ -1,21 +1,21 @@
-import React from "react";
-import defaultImagePath from "./assets/svg/photo-holder.svg";
+import React from 'react';
+import defaultImagePath from './assets/svg/photo-holder.svg';
 
-import { useSharedStyle } from "../../_shared/hooks";
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, ComponentPropsWithRef } from "react";
+import type { FC, ComponentPropsWithRef } from 'react';
 
 export const AvatarSizes = {
-  Tiny: "tn",
-  Small: "sm",
-  Medium: "md",
-  Large: "lg",
-  XtraLarge: "xlg"
+  Tiny: 'tn',
+  Small: 'sm',
+  Medium: 'md',
+  Large: 'lg',
+  XtraLarge: 'xlg',
 } as const;
 
-export type AvatarSizes = typeof AvatarSizes[keyof typeof AvatarSizes];
+export type AvatarSizes = (typeof AvatarSizes)[keyof typeof AvatarSizes];
 
-export interface AvatarProps extends ComponentPropsWithRef<"div"> {
+export interface AvatarProps extends ComponentPropsWithRef<'div'> {
   size?: AvatarSizes;
   wrapperClassName?: string;
   src?: string;
@@ -23,18 +23,18 @@ export interface AvatarProps extends ComponentPropsWithRef<"div"> {
   letters?: string;
   alt?: string;
 }
-  
+
 const Avatar: FC<AvatarProps> = ({
   size,
   src = defaultImagePath,
-  className = "",
-  wrapperClassName = "",
-  alt = "avatar",
+  className = '',
+  wrapperClassName = '',
+  alt = 'avatar',
   widgetSize = 40,
-  letters = "",
+  letters = '',
   ...props
 }: AvatarProps) => {
-  const STYLESHEET_ID = "react-busser-headless-ui_avatar";
+  const STYLESHEET_ID = 'react-busser-headless-ui_avatar';
   const BASE_CSS = `  
       .avatar_wrapper-box {
         display: inline-block;
@@ -118,42 +118,43 @@ const Avatar: FC<AvatarProps> = ({
   useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
   const sizeMap = {
-    "xlg": 100,
-    "lg": 80, 
-    "md": 60,
-    "sm": 40,
-    "tn": 24
+    xlg: 100,
+    lg: 80,
+    md: 60,
+    sm: 40,
+    tn: 24,
   } as const;
 
   return (
     <div {...props} className={`${wrapperClassName} avatar_wrapper-box`}>
-      {typeof letters === "string" && letters
-        ? <span
-            className={`${className} avatar_letter-box`}
-            data-letter-size={size ? size : undefined}
-            data-letter={letters}
-            title={alt}
-          >
+      {typeof letters === 'string' && letters ? (
+        <span
+          className={`${className} avatar_letter-box`}
+          data-letter-size={size ? size : undefined}
+          data-letter={letters}
+          title={alt}
+        >
           <svg
             width={widgetSize}
             height={widgetSize}
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             role="generic"
-          >  
-            <rect width={widgetSize} height={widgetSize} />  
+          >
+            <rect width={widgetSize} height={widgetSize} />
           </svg>
         </span>
-        : <img
-            alt={alt}
-            title={alt}
-            className={`${className} avatar_image-box`}
-            src={src}
-            data-image-size={size ? size : undefined}
-            width={size ? sizeMap[size] : widgetSize}
-            height={size ? sizeMap[size] : widgetSize}
-          />
-      }
+      ) : (
+        <img
+          alt={alt}
+          title={alt}
+          className={`${className} avatar_image-box`}
+          src={src}
+          data-image-size={size ? size : undefined}
+          width={size ? sizeMap[size] : widgetSize}
+          height={size ? sizeMap[size] : widgetSize}
+        />
+      )}
     </div>
   );
 };
@@ -164,8 +165,8 @@ export const AvatarWidget = {
     SMALL: 40,
     MID: 60,
     LARGE: 80,
-    XTRALARGE: 100
-  }
+    XTRALARGE: 100,
+  },
 };
 
 export default Avatar;

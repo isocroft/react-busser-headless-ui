@@ -1,9 +1,9 @@
-import React, { useRef, useCallback, useEffect } from "react";
+import React, { useRef, useCallback, useEffect } from 'react';
 
-import { hasChildren } from "../../_shared/helpers";
-import { useSharedStyle } from "../../_shared/hooks";
+import { hasChildren } from '../../_shared/helpers';
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { FC, Ref, CSSProperties } from "react";
+import type { FC, Ref, CSSProperties } from 'react';
 
 type CustomElementTagProps<T extends React.ElementType> =
   React.ComponentProps<T> & {
@@ -12,35 +12,35 @@ type CustomElementTagProps<T extends React.ElementType> =
 
 /* @ts-ignore */
 const TextBox: FC<
-  CustomElementTagProps<"input" | "textarea"> &
+  CustomElementTagProps<'input' | 'textarea'> &
     Omit<
-      React.ComponentProps<"input">,
-      | "type"
-      | "ref"
-      | "onChange"
-      | "onInput"
-      | "pattern"
-      | "size"
-      | "src"
-      | "checked"
-      | "multiple"
-      | "defaultChecked"
-      | "onInvalid"
+      React.ComponentProps<'input'>,
+      | 'type'
+      | 'ref'
+      | 'onChange'
+      | 'onInput'
+      | 'pattern'
+      | 'size'
+      | 'src'
+      | 'checked'
+      | 'multiple'
+      | 'defaultChecked'
+      | 'onInvalid'
     > &
     Omit<
-      React.ComponentProps<"textarea">,
-      | "wrap"
-      | "cols"
-      | "textLength"
-      | "rows"
-      | "onChange"
-      | "onInput"
-      | "ref"
-      | "onInvalid"
+      React.ComponentProps<'textarea'>,
+      | 'wrap'
+      | 'cols'
+      | 'textLength'
+      | 'rows'
+      | 'onChange'
+      | 'onInput'
+      | 'ref'
+      | 'onInvalid'
     > & {
       rows?: number;
       cols?: number;
-      wrap?: "hard" | "soft" | "off";
+      wrap?: 'hard' | 'soft' | 'off';
       pattern?: string;
       src?: string;
       size?: number;
@@ -49,35 +49,43 @@ const TextBox: FC<
       ) => void;
       onInput?: () => void;
       onInvalid?: () => void;
-      type?: "text" | "password" | "email" | "search" | "url";
+      type?:
+        | 'text'
+        | 'password'
+        | 'email'
+        | 'search'
+        | 'url'
+        | 'number'
+        | 'range'
+        | 'date';
     } & {
       wrapperClassName?: string;
       wrapperStyle?: CSSProperties;
-      labelPosition?: "beforeInput" | "afterInput";
+      labelPosition?: 'beforeInput' | 'afterInput';
       labelClassName?: string;
       valueSync?: boolean;
     }
 > = React.forwardRef(
   (
     {
-      as: Component = "input",
+      as: Component = 'input',
       id,
       name,
-      type = "text",
+      type = 'text',
       rows,
       cols,
-      wrap = "off",
+      wrap = 'off',
       pattern,
       src,
       size,
       onChange,
       children,
-      wrapperClassName = "",
-      labelPosition = "afterInput",
-      labelClassName = "",
-      className = "",
+      wrapperClassName = '',
+      labelPosition = 'afterInput',
+      labelClassName = '',
+      className = '',
       wrapperStyle,
-      defaultValue = "",
+      defaultValue = '',
       valueSync = false,
       tabIndex = 0,
       ...props
@@ -88,7 +96,7 @@ const TextBox: FC<
     const textBoxRef = useRef<(HTMLInputElement & HTMLTextAreaElement) | null>(
       null
     );
-    const STYLESHEET_ID = "react-busser-headless-ui_text";
+    const STYLESHEET_ID = 'react-busser-headless-ui_text';
     const BASE_CSS = `  
       .text_wrapper-box {
         overflow: hidden;
@@ -102,63 +110,62 @@ const TextBox: FC<
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
 
     useEffect(() => {
-      if (!valueSync || textBoxRef.current === null || anyValue === "") {
+      if (!valueSync || textBoxRef.current === null || anyValue === '') {
         return;
       }
       /* @NOTE: Programmatically trigger a `change` event on a <input> tag */
       /* @CHECK: https://github.com/facebook/react/issues/19678#issuecomment-679044981 */
-      const programmaticChangeEvent = new Event("input", { bubbles: true });
+      const programmaticChangeEvent = new Event('input', { bubbles: true });
       const setInputValue =
-        Component === "textarea"
+        Component === 'textarea'
           ? Object.getOwnPropertyDescriptor(
               HTMLTextAreaElement.prototype,
-              "value"
+              'value'
             )!.set
           : Object.getOwnPropertyDescriptor(
               HTMLInputElement.prototype,
-              "value"
+              'value'
             )!.set;
 
-      if (typeof setInputValue !== "undefined") {
+      if (typeof setInputValue !== 'undefined') {
         setInputValue.call(
           textBoxRef.current,
-          anyValue === "undefined" ? "" : anyValue
+          anyValue === 'undefined' ? '' : anyValue
         );
         textBoxRef.current.dispatchEvent(programmaticChangeEvent);
       }
       /* eslint-disable-next-line react-hooks/exhaustive-deps */
     }, [valueSync, anyValue]);
 
-    const $ref = useCallback((node: HTMLInputElement) => {
+    const $ref = useCallback((node: HTMLInputElement & HTMLTextAreaElement) => {
       if (node) {
         textBoxRef.current = node;
       } else {
         textBoxRef.current = null;
       }
-      
-      if (typeof ref === "function") {
+
+      if (typeof ref === 'function') {
         ref(node);
       }
-  
-      if (ref !== null
-        && ref instanceof Object
-          && 'current' in ref) {
+
+      if (ref !== null && ref instanceof Object && 'current' in ref) {
+        /* @ts-ignore */
         ref.current = node;
       }
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+      /* eslint-disable-next-line react-hooks/exhaustive-deps */
     }, []);
 
     return (
       <>
         <div
           className={`text_wrapper-box ${
-            wrapperClassName ? wrapperClassName : ""
+            wrapperClassName ? wrapperClassName : ''
           }`}
           style={wrapperStyle}
         >
           {hasChildren(children, 0)
             ? null
-            : (labelPosition === "beforeInput" && (
+            : (labelPosition === 'beforeInput' && (
                 <label htmlFor={name} className={labelClassName}>
                   {hasChildren(children, 1)
                     ? React.cloneElement(
@@ -173,36 +180,36 @@ const TextBox: FC<
               null}
           <Component
             rows={
-              typeof rows === "number" && Component === "textarea"
+              typeof rows === 'number' && Component === 'textarea'
                 ? rows
                 : undefined
             }
             cols={
-              typeof cols === "number" && Component === "textarea"
+              typeof cols === 'number' && Component === 'textarea'
                 ? cols
                 : undefined
             }
             wrap={
-              typeof wrap === "string" && Component === "textarea"
+              typeof wrap === 'string' && Component === 'textarea'
                 ? wrap
                 : undefined
             }
             type={
-              typeof type === "string" && Component === "input"
+              typeof type === 'string' && Component === 'input'
                 ? type
                 : undefined
             }
-            onChange={typeof onChange === "function" ? onChange : undefined}
+            onChange={typeof onChange === 'function' ? onChange : undefined}
             pattern={
-              typeof pattern === "string" && Component === "input"
+              typeof pattern === 'string' && Component === 'input'
                 ? pattern
                 : undefined
             }
             src={
-              typeof src === "string" && Component === "input" ? src : undefined
+              typeof src === 'string' && Component === 'input' ? src : undefined
             }
             size={
-              typeof size === "number" && Component === "input"
+              typeof size === 'number' && Component === 'input'
                 ? size
                 : undefined
             }
@@ -212,14 +219,14 @@ const TextBox: FC<
             className={className}
             {...props}
             defaultValue={
-              !props.value && defaultValue !== "" ? defaultValue : undefined
+              !props.value && defaultValue !== '' ? defaultValue : undefined
             }
             /* @ts-ignore */
             ref={$ref}
           />
           {hasChildren(children, 0)
             ? null
-            : (labelPosition === "afterInput" && (
+            : (labelPosition === 'afterInput' && (
                 <label htmlFor={name} className={labelClassName}>
                   {hasChildren(children, 1)
                     ? React.cloneElement(

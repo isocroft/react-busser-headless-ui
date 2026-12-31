@@ -4,12 +4,12 @@ import React, {
   useEffect,
   createContext,
   useContext,
-} from "react";
-import { useDropzone } from "react-dropzone";
+} from 'react';
+import { useDropzone } from 'react-dropzone';
 
-import { useSharedStyle } from "../../_shared/hooks";
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { Ref, PropsWithChildren, ComponentPropsWithoutRef } from "react";
+import type { Ref, PropsWithChildren, ComponentPropsWithoutRef } from 'react';
 import type {
   FileWithPath,
   FileRejection,
@@ -18,11 +18,11 @@ import type {
   DropzoneRootProps,
   DropzoneInputProps,
   Accept,
-} from "react-dropzone";
+} from 'react-dropzone';
 
-import type { ButtonProps } from "../../subatoms/Button";
+import type { ButtonProps } from '../../subatoms/Button';
 
-import Button from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
 
 export type FileDropZoneContextValue = {
   ready: boolean;
@@ -56,9 +56,9 @@ const FileDropZoneProvider = ({
   children,
   onDrop,
   accept = {
-    "text/*": [".css", ".html", ".htm", ".txt", ".csv"],
-    "application/*": [".pdf", ".docx", ".doc", ".json"],
-    "image/*": [".png", ".gif", ".jpeg", ".jpg", ".svg"]
+    'text/*': ['.css', '.html', '.htm', '.txt', '.csv'],
+    'application/*': ['.pdf', '.docx', '.doc', '.json'],
+    'image/*': ['.png', '.gif', '.jpeg', '.jpg', '.svg'],
   },
   noClick = false,
   disabled = false,
@@ -153,14 +153,14 @@ const FileDropZoneProvider = ({
 export const useDropZoneContext = () => {
   const context = useContext(FileDropZoneContext);
   if (context.ready === false) {
-    console.error("react-busser-ui: <FileDropZoneProvider> not set");
+    console.error('react-busser-ui: <FileDropZoneProvider> not set');
     return context;
   }
 
   return context;
 };
 
-const STYLESHEET_ID = "react-busser-headless-ui_filezone";
+const STYLESHEET_ID = 'react-busser-headless-ui_filezone';
 const BASE_CSS = `
   .file-input_tag {
     opacity: 0;
@@ -180,13 +180,10 @@ const DragDropInputPanel = React.forwardRef(
       onFocus,
       id,
       ...props
-    }: Omit<
-      ComponentPropsWithoutRef<"div">,
-      "onClick" | "onBlur" | "onFocus"
-    > &
+    }: Omit<ComponentPropsWithoutRef<'div'>, 'onClick' | 'onBlur' | 'onFocus'> &
       Pick<
-        ComponentPropsWithoutRef<"input">,
-        "required" | "name" | "onChange" | "onBlur" | "onFocus"
+        ComponentPropsWithoutRef<'input'>,
+        'required' | 'name' | 'onChange' | 'onBlur' | 'onFocus'
       >,
     ref: Ref<HTMLInputElement>
   ) => {
@@ -200,7 +197,7 @@ const DragDropInputPanel = React.forwardRef(
         hiddenInputRef.current = null;
       }
 
-      return typeof ref === "function" ? ref(node) : ref;
+      return typeof ref === 'function' ? ref(node) : ref;
     }, []);
 
     useSharedStyle(STYLESHEET_ID, BASE_CSS);
@@ -216,20 +213,20 @@ const DragDropInputPanel = React.forwardRef(
         ) {
           hiddenInputRef.current.files = event.detail.files;
           hiddenInputRef.current.dispatchEvent(
-            new Event("change", { bubbles: true })
+            new Event('change', { bubbles: true })
           );
         }
       };
 
       document.addEventListener(
-        "filezonedropaction",
+        'filezonedropaction',
         onFileZoneDropAction,
         false
       );
 
       return () => {
         document.removeEventListener(
-          "filezonedropaction",
+          'filezonedropaction',
           onFileZoneDropAction,
           false
         );
@@ -244,7 +241,7 @@ const DragDropInputPanel = React.forwardRef(
           if (hiddenInputRef.current !== null) {
             hiddenInputRef.current.files = e.target.files;
             hiddenInputRef.current.dispatchEvent(
-              new Event("change", { bubbles: true })
+              new Event('change', { bubbles: true })
             );
           }
         },
@@ -265,13 +262,13 @@ const DragDropInputPanel = React.forwardRef(
           multiple={multiple}
           accept={accept}
           autoFocus={autoFocus}
-          className={"file-input_tag"}
+          className={'file-input_tag'}
           ref={$ref}
           onChange={onChange}
           onBlur={onBlur}
           onFocus={(event: React.FocusEvent<HTMLInputElement>) => {
             event.stopPropagation();
-            if (typeof onFocus === "function") {
+            if (typeof onFocus === 'function') {
               onFocus(event);
             }
           }}
@@ -292,7 +289,7 @@ const DragDropInputPanel = React.forwardRef(
 const FileDialogButton = ({
   children,
   ...props
-}: Omit<ButtonProps, "type" | "onClick">) => {
+}: Omit<ButtonProps, 'type' | 'onClick'>) => {
   const { open } = useDropZoneContext();
   return (
     <Button type="button" onClick={open} {...props}>
@@ -305,7 +302,7 @@ const FileZoneBox = ({
   children,
   onDrop,
   onRejectionError,
-  className = "",
+  className = '',
   ...props
 }: PropsWithChildren<{
   onDrop?<T extends FileWithPath>(
@@ -342,14 +339,14 @@ const FileZoneBox = ({
   useEffect(() => {
     /* @HINT: `window.DataTransfer` polyfill for `files` property */
     /* @CHECK: https://gist.github.com/saschanaz/293f9c7698776c8f3510aff703209d24 */
-    if ("DataTransfer" in window && typeof window.DataTransfer === "function") {
+    if ('DataTransfer' in window && typeof window.DataTransfer === 'function') {
       if (new DataTransfer().files) {
         return;
       }
-      Object.defineProperty(DataTransfer.prototype, "files", {
+      Object.defineProperty(DataTransfer.prototype, 'files', {
         get() {
           return [...this.items]
-            .filter((item) => item.kind === "file")
+            .filter((item) => item.kind === 'file')
             .map((item) => item.getAsFile());
         },
       });
@@ -369,7 +366,7 @@ const FileZoneBox = ({
           });
 
           if (incomingFiles.length === 0 && fileRejections.length > 0) {
-            if (typeof onRejectionError === "function") {
+            if (typeof onRejectionError === 'function') {
               onRejectionError(
                 fileRejections.flatMap((fileRejection) =>
                   fileRejection.errors.map(
@@ -382,19 +379,19 @@ const FileZoneBox = ({
                           file_size: `${String(fileRejection.file.size)} bytes`,
                           file_type: fileRejection.file.type,
                         },
-                      } as FileError & { metadata: Record<string, string> })
+                      }) as FileError & { metadata: Record<string, string> }
                   )
                 )
               );
             } else {
-              console.error("FileRejections: ", fileRejections);
+              console.error('FileRejections: ', fileRejections);
             }
             return;
           }
 
           window.setTimeout(
             (dt: DataTransfer) => {
-              const event = new window.CustomEvent("filezonedropaction", {
+              const event = new window.CustomEvent('filezonedropaction', {
                 detail: {
                   files: dt.files || null,
                 },
@@ -408,7 +405,7 @@ const FileZoneBox = ({
             dataTransfer
           );
 
-          if (typeof onDrop === "function") {
+          if (typeof onDrop === 'function') {
             onDrop(incomingFiles, fileRejections, event);
           }
         }}

@@ -1,40 +1,47 @@
-import React from "react";
-import {
-  useUICommands
-} from "react-busser";
+import React from 'react';
+import { useUICommands } from 'react-busser';
 
-import Button from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
 
-import type { ButtonProps } from "../../subatoms/Button";
+import type { ButtonProps } from '../../subatoms/Button';
 
 const ClipboardButton = ({
   className,
   children,
   textToCopy,
   ...props
-}: Omit<ButtonProps, "onClick" | "type" | "disabled"> & {
+}: Omit<ButtonProps, 'onClick' | 'type' | 'disabled'> & {
   textToCopy?: string;
 }) => {
-  const commands = useUICommands();
-  const canCopy = typeof textToCopy === "string" && textToCopy.length > 0;
+  const commands = useUICommands({
+    print: {},
+  });
+  const canCopy = typeof textToCopy === 'string' && textToCopy.length > 0;
   return (
     <Button
       type="button"
       data-clipboard-object="trigger"
-      onClick={(event: React.MouseEvent<HTMLButtonElement> & { target: HTMLButtonElement, currentTarget: HTMLButtonElement }) => {
+      onClick={(
+        event: React.MouseEvent<HTMLButtonElement> & {
+          target: HTMLButtonElement;
+          currentTarget: HTMLButtonElement;
+        }
+      ) => {
         if (canCopy) {
           const button = event.currentTarget!;
-          commands.hub.copy(textToCopy).then((isTriggered: boolean) => {
-            if (isTriggered) {
-              return;
-            }
+          commands.hub
+            .copy(textToCopy as string)
+            .then((isTriggered: boolean) => {
+              if (isTriggered) {
+                return;
+              }
 
-            const event = new Event("copy", {
-              bubbles: true,
-              cancelable: true,
+              const event = new Event('copy', {
+                bubbles: true,
+                cancelable: true,
+              });
+              button.dispatchEvent(event);
             });
-            button.dispatchEvent(event);
-          });
         }
       }}
       {...props}

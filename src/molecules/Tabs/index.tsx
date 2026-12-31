@@ -4,13 +4,13 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-} from "react";
+} from 'react';
 
-import { DEFAULT_TAB_QUERY, useTabsCore } from "./internal";
-import { getChildrenOfType } from "../../_shared/helpers";
-import { useGenericId, useSharedStyle } from "../../_shared/hooks";
+import { DEFAULT_TAB_QUERY, useTabsCore } from './internal';
+import { getChildrenOfType } from '../../_shared/helpers';
+import { useGenericId, useSharedStyle } from '../../_shared/hooks';
 
-import type { FC } from "react";
+import type { FC } from 'react';
 
 interface TabsContextValue {
   baseId: string;
@@ -18,7 +18,7 @@ interface TabsContextValue {
   setActiveTabIndex: (tabIndex: number) => void;
 }
 
-const STYLESHEET_ID = "react-busser-headless-ui_tabs";
+const STYLESHEET_ID = 'react-busser-headless-ui_tabs';
 const BASE_CSS = `
   .tabs_body-box {
     width: 100%;
@@ -36,12 +36,12 @@ const BASE_CSS = `
     position: relative; /* makes tab titles' offsetLeft relative to the list */
   }
 `;
- 
+
 const TabsContext = createContext<TabsContextValue | null>(null);
- 
+
 /** @HINT: Position of the current Title/Panel among its siblings. */
 const TabIndexContext = createContext<number>(-1);
- 
+
 const useTabsContext = (componentName: string) => {
   const context = useContext(TabsContext);
   if (!context) {
@@ -49,7 +49,7 @@ const useTabsContext = (componentName: string) => {
   }
   return context;
 };
- 
+
 const useTabIndex = (componentName: string, parentName: string) => {
   const index = useContext(TabIndexContext);
   if (index < 0) {
@@ -59,18 +59,19 @@ const useTabIndex = (componentName: string, parentName: string) => {
   }
   return index;
 };
- 
+
 const getTabId = (baseId: string, index: number) => `${baseId}-tab-${index}`;
-const getPanelId = (baseId: string, index: number) => `${baseId}-panel-${index}`;
- 
-interface TabsProps extends React.ComponentPropsWithoutRef<"section"> {
+const getPanelId = (baseId: string, index: number) =>
+  `${baseId}-panel-${index}`;
+
+interface TabsProps extends React.ComponentPropsWithoutRef<'section'> {
   /** @HINT: Tab shown when the URL has no (valid) tab query. 0-based. */
   activeTabIndex?: number;
   activeTabIdQuery?: string;
   disableTabIdOnUrlQuery?: boolean;
   replaceInHistory?: boolean;
 }
- 
+
 const TabsRoot: FC<TabsProps> = ({
   activeTabIndex = 0,
   activeTabIdQuery = DEFAULT_TAB_QUERY,
@@ -81,7 +82,7 @@ const TabsRoot: FC<TabsProps> = ({
 }) => {
   /** @HINT: Injects the base styles once and removes them when the last Tabs unmounts. */
   useSharedStyle(STYLESHEET_ID, BASE_CSS);
- 
+
   const baseId = useGenericId();
   const [currentTabIndex, setActiveTabIndex] = useTabsCore(
     activeTabIndex,
@@ -89,43 +90,43 @@ const TabsRoot: FC<TabsProps> = ({
     disableTabIdOnUrlQuery,
     replaceInHistory
   );
- 
+
   const contextValue = useMemo<TabsContextValue>(
     () => ({ baseId, activeTabIndex: currentTabIndex, setActiveTabIndex }),
     [baseId, currentTabIndex, setActiveTabIndex]
   );
- 
+
   return (
     <TabsContext.Provider value={contextValue}>
       <section {...props}>{children}</section>
     </TabsContext.Provider>
   );
 };
- 
-type TabsHeaderProps = Omit<React.HTMLAttributes<HTMLUListElement>, "role"> & {
-  as?: "ul" | "menu";
+
+type TabsHeaderProps = Omit<React.HTMLAttributes<HTMLUListElement>, 'role'> & {
+  as?: 'ul' | 'menu';
   wrapperClassName?: string;
 };
- 
+
 const Header: FC<TabsHeaderProps> = ({
-  as = "ul",
-  className = "",
-  wrapperClassName = "",
+  as = 'ul',
+  className = '',
+  wrapperClassName = '',
   onKeyDown,
   children,
   ...props
 }) => {
-  const { activeTabIndex, setActiveTabIndex } = useTabsContext("Tabs.Header");
+  const { activeTabIndex, setActiveTabIndex } = useTabsContext('Tabs.Header');
   const listRef = useRef<HTMLUListElement>(null);
   const titles = getChildrenOfType(children, Title);
- 
+
   /** @HINT: `<menu>` and `<ul>` share the same list semantics and DOM API we rely on. */
-  const ListElement = as as "ul";
- 
+  const ListElement = as as 'ul';
+
   useEffect(() => {
     const list = listRef.current;
-    let activeTitle = null; 
-    
+    let activeTitle = null;
+
     if (list) {
       activeTitle = list.querySelector<HTMLElement>(
         `[data-tab-title-index="${activeTabIndex}"]`
@@ -135,7 +136,7 @@ const Header: FC<TabsHeaderProps> = ({
     if (!list || !activeTitle) {
       return;
     }
- 
+
     const titleStart = activeTitle.offsetLeft;
     const titleEnd = titleStart + activeTitle.offsetWidth;
 
@@ -146,37 +147,37 @@ const Header: FC<TabsHeaderProps> = ({
       list.scrollLeft = titleEnd - list.clientWidth;
     }
   }, [activeTabIndex]);
- 
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || titles.length === 0) {
       return;
     }
- 
+
     const lastIndex = titles.length - 1;
     const current = Math.min(Math.max(activeTabIndex, 0), lastIndex);
     let nextIndex: number;
- 
+
     switch (event.key) {
-      case "ArrowRight":
+      case 'ArrowRight':
         nextIndex = current === lastIndex ? 0 : current + 1;
         break;
-      case "ArrowLeft":
+      case 'ArrowLeft':
         nextIndex = current === 0 ? lastIndex : current - 1;
         break;
-      case "Home":
+      case 'Home':
         nextIndex = 0;
         break;
-      case "End":
+      case 'End':
         nextIndex = lastIndex;
         break;
       default:
         return;
     }
- 
+
     event.preventDefault();
     setActiveTabIndex(nextIndex);
-    
+
     if (listRef.current) {
       const tabTitle = listRef.current.querySelector<HTMLElement>(
         `[data-tab-title-index="${nextIndex}"]`
@@ -186,7 +187,7 @@ const Header: FC<TabsHeaderProps> = ({
       }
     }
   };
- 
+
   return (
     <div className={`tabs_header-box ${wrapperClassName}`.trim()}>
       <ListElement
@@ -205,27 +206,27 @@ const Header: FC<TabsHeaderProps> = ({
     </div>
   );
 };
- 
+
 type TabTitleProps = Omit<
   React.LiHTMLAttributes<HTMLLIElement>,
-  "id" | "role" | "tabIndex" | "aria-selected" | "aria-controls"
+  'id' | 'role' | 'tabIndex' | 'aria-selected' | 'aria-controls'
 >;
- 
+
 const Title: FC<TabTitleProps> = ({ children, onClick, ...props }) => {
   const { baseId, activeTabIndex, setActiveTabIndex } =
-    useTabsContext("Tabs.Title");
-  const index = useTabIndex("Tabs.Title", "Tabs.Header");
+    useTabsContext('Tabs.Title');
+  const index = useTabIndex('Tabs.Title', 'Tabs.Header');
   const isActive = index === activeTabIndex;
- 
+
   const handleClick = (event: React.MouseEvent<HTMLLIElement>) => {
-    if (typeof onClick === "function") {
+    if (typeof onClick === 'function') {
       onClick(event);
     }
     if (!event.defaultPrevented) {
       setActiveTabIndex(index);
     }
   };
- 
+
   return (
     <li
       {...props}
@@ -241,34 +242,35 @@ const Title: FC<TabTitleProps> = ({ children, onClick, ...props }) => {
     </li>
   );
 };
- 
-type TabsBodyProps = React.ComponentPropsWithoutRef<"section">;
- 
-const Body: FC<TabsBodyProps> = ({ children, className = "", ...props }) => {
-  const { activeTabIndex } = useTabsContext("Tabs.Body");
-  const panelChildren = useMemo(() => getChildrenOfType(children, Panel), [activeTabIndex, React.Children.count(children)]);
+
+type TabsBodyProps = React.ComponentPropsWithoutRef<'section'>;
+
+const Body: FC<TabsBodyProps> = ({ children, className = '', ...props }) => {
+  const { activeTabIndex } = useTabsContext('Tabs.Body');
+  const panelChildren = useMemo(
+    () => getChildrenOfType(children, Panel),
+    [activeTabIndex, React.Children.count(children)]
+  );
   const activePanel = panelChildren[activeTabIndex];
- 
+
   return (
     <section {...props} className={`tabs_body-box ${className}`.trim()}>
       <TabIndexContext.Provider value={activeTabIndex}>
-        {Boolean(activePanel) ? (
-          activePanel
-        ) : null}
+        {Boolean(activePanel) ? activePanel : null}
       </TabIndexContext.Provider>
     </section>
   );
 };
- 
+
 type TabPanelProps = Omit<
-  React.ComponentPropsWithoutRef<"div">,
-  "id" | "role" | "aria-labelledby"
+  React.ComponentPropsWithoutRef<'div'>,
+  'id' | 'role' | 'aria-labelledby'
 >;
- 
+
 const Panel: FC<TabPanelProps> = ({ children, ...props }) => {
-  const { baseId } = useTabsContext("Tabs.Panel");
-  const index = useTabIndex("Tabs.Panel", "Tabs.Body");
- 
+  const { baseId } = useTabsContext('Tabs.Panel');
+  const index = useTabIndex('Tabs.Panel', 'Tabs.Body');
+
   return (
     <div
       tabIndex={0}
@@ -281,15 +283,15 @@ const Panel: FC<TabPanelProps> = ({ children, ...props }) => {
     </div>
   );
 };
- 
-TabsRoot.displayName = "Tabs";
-Header.displayName = "Tabs.Header";
-Title.displayName = "Tabs.Title";
-Body.displayName = "Tabs.Body";
-Panel.displayName = "Tabs.Panel";
+
+TabsRoot.displayName = 'Tabs';
+Header.displayName = 'Tabs.Header';
+Title.displayName = 'Tabs.Title';
+Body.displayName = 'Tabs.Body';
+Panel.displayName = 'Tabs.Panel';
 
 const Tabs = Object.assign(TabsRoot, { Header, Title, Body, Panel });
- 
+
 export type {
   TabsProps,
   TabsHeaderProps,
@@ -297,14 +299,14 @@ export type {
   TabsBodyProps,
   TabPanelProps,
 };
- 
+
 export default Tabs;
 
 /**
  * @example:
  *
  * const [ activate, id, tabIndex ] = useTabs("group_settings_tab", 1);
- * 
+ *
  * <Tabs activeTabIndex={tabIndex} activeTabIdQuery={id}>
  *   <Tabs.Header>
  *     <Tabs.Title>General</Tabs.Title>

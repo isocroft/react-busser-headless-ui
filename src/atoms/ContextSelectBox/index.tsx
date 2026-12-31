@@ -1,12 +1,12 @@
-import React, { useEffect } from "react";
-import { useFormContext } from "react-hook-form";
-import SelectBox from "../../subatoms/SelectBox";
+import React, { useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
+import SelectBox from '../../subatoms/SelectBox';
 
-import type { FC } from "react";
-import type { SelectBoxProps } from "../../subatoms/SelectBox";
+import type { FC } from 'react';
+import type { SelectBoxProps } from '../../subatoms/SelectBox';
 
 const ContextSelectBox: FC<
-  Omit<SelectBoxProps, "ref"> & {
+  Omit<SelectBoxProps, 'ref'> & {
     shouldUnregister?: boolean;
     requiredErrorMessage?: string;
     ErrorComponent?: React.FunctionComponent<{
@@ -16,10 +16,10 @@ const ContextSelectBox: FC<
     }>;
   }
 > = ({
-  name = "",
+  name = '',
   children,
-  className = "",
-  wrapperClassName = "",
+  className = '',
+  wrapperClassName = '',
   valueSync = false,
   chevronSize = 10,
   chevronOpacity = 0.76,
@@ -50,14 +50,14 @@ const ContextSelectBox: FC<
     shouldUnregister,
   };
 
-  if (typeof props.onChange === "function") {
+  if (typeof props.onChange === 'function') {
     mergedRegisterOptions.onChange = props.onChange;
-    delete props["onChange"];
+    delete props['onChange'];
   }
 
-  if (typeof props.onBlur === "function") {
+  if (typeof props.onBlur === 'function') {
     mergedRegisterOptions.onBlur = props.onBlur;
-    delete props["onBlur"];
+    delete props['onBlur'];
   }
 
   const { onChange, onBlur, ref } = register(name, mergedRegisterOptions);
@@ -93,3 +93,5 @@ const ContextSelectBox: FC<
 type ContextSelectBoxProps = React.ComponentProps<typeof ContextSelectBox>;
 
 export type { ContextSelectBoxProps };
+
+export default ContextSelectBox;

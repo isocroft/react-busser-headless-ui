@@ -1,5 +1,5 @@
-import { useSearchParamsState, useIsFirstRender } from "react-busser";
-import { DEFAULT_TAB_QUERY } from "../internal";
+import { useSearchParamsState, useIsFirstRender } from 'react-busser';
+import { DEFAULT_TAB_QUERY } from '../internal';
 
 /**
  * @HINT:
@@ -20,8 +20,10 @@ export const useTabs = (
   );
   const activate = (currentTabIndex: number) => {
     setUrlSearchParamsState((previousTabIdQuery) => {
-      if (previousTabIdQuery === String(currentTabIndex)
-        || previousTabIdQuery === String(currentTabIndex + 1)) {
+      if (
+        previousTabIdQuery === String(currentTabIndex) ||
+        previousTabIdQuery === String(currentTabIndex + 1)
+      ) {
         return previousTabIdQuery;
       }
       return String(currentTabIndex + 1);

@@ -1,7 +1,7 @@
-import React from "react";
+import React from 'react';
 
-import Button from "../../subatoms/Button";
-import type { ButtonProps } from "../../subatoms/Button";
+import Button from '../../subatoms/Button';
+import type { ButtonProps } from '../../subatoms/Button';
 
 const DownloadFileButton = ({
   fileurl,
@@ -9,7 +9,7 @@ const DownloadFileButton = ({
   className,
   children,
   ...props
-}: Omit<ButtonProps, "OnClick" | "type"> & {
+}: Omit<ButtonProps, 'OnClick' | 'type'> & {
   fileurl: string;
   filename: string;
 }) => {
@@ -17,33 +17,41 @@ const DownloadFileButton = ({
     <Button
       type="button"
       aria-busy={false}
-      onClick={(event: React.MouseEvent<HTMLButtonElement> & { target: HTMLButtonElement }) => {
-        const url = typeof fileurl === "string" ? fileurl : "";
-        const name = typeof filename === "string" ? filename : "";
-        const thisButton = event.target;
+      onClick={(
+        event: React.MouseEvent<HTMLButtonElement> & {
+          target: HTMLButtonElement;
+        }
+      ) => {
+        const url = typeof fileurl === 'string' ? fileurl : '';
+        const name = typeof filename === 'string' ? filename : '';
+        let thisButton = event.target;
 
-        if (url === "" || name === "") {
+        if (url === '' || name === '') {
           return;
         }
 
         window.setTimeout(() => {
-          thisButton.setAttribute("aria-busy", "false");
+          thisButton.setAttribute('aria-busy', 'false');
+          /* @ts-ignore */
           thisButton = null;
         }, 0);
 
-        thisButton.setAttribute("aria-busy", "true");
-        const aTag = document.createElement("a");
+        thisButton.setAttribute('aria-busy', 'true');
+        let aTag = document.createElement('a');
         aTag.href = url;
         aTag.download = name;
-        aTag.target = "_blank";
+        aTag.target = '_blank';
         document.body.appendChild(aTag);
         aTag.click();
         document.body.removeChild(aTag);
 
+        /* @ts-ignore */
         aTag = null;
-        window.dispatchEvent(new CustomEvent("download", {
-          detail: url
-        });
+        window.dispatchEvent(
+          new CustomEvent('download', {
+            detail: url,
+          })
+        );
       }}
       {...props}
       className={className}
@@ -51,7 +59,7 @@ const DownloadFileButton = ({
       {children}
     </Button>
   );
-}
+};
 
 /*
 

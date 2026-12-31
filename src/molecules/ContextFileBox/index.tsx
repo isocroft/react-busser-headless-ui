@@ -1,10 +1,10 @@
-import React, { useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import React, { useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
 
-import FileBox from "../../subatoms/FileBox";
+import FileBox from '../../subatoms/FileBox';
 
-import type { FC } from "react";
-import type { FileBoxProps } from "../../subatoms/FileBox";
+import type { FC } from 'react';
+import type { FileBoxProps } from '../../subatoms/FileBox';
 
 const ContextFileBox: FC<
   FileBoxProps & {
@@ -19,15 +19,15 @@ const ContextFileBox: FC<
   }
 > = ({
   children,
-  name = "",
+  name = '',
   required,
   disabled,
   tabIndex = 0,
-  wrapperClassName = "",
+  wrapperClassName = '',
   wrapperStyle,
-  className = "",
+  className = '',
   shouldUnregister = true,
-  labelClassName = "",
+  labelClassName = '',
   requiredErrorMessage,
   ErrorComponent,
   ...props
@@ -51,14 +51,14 @@ const ContextFileBox: FC<
     shouldUnregister,
   };
 
-  if (typeof props.onChange === "function") {
+  if (typeof props.onChange === 'function') {
     mergedRegisterOptions.onChange = props.onChange;
-    delete props["onChange"];
+    delete props['onChange'];
   }
 
-  if (typeof props.onBlur === "function") {
+  if (typeof props.onBlur === 'function') {
     mergedRegisterOptions.onBlur = props.onBlur;
-    delete props["onBlur"];
+    delete props['onBlur'];
   }
 
   const { onChange, onBlur, ref } = register(name, mergedRegisterOptions);
@@ -71,7 +71,7 @@ const ContextFileBox: FC<
         required={required}
         disabled={disabled}
         className={className}
-        aria-invalid={invalid ? "true" : "false"}
+        aria-invalid={invalid ? 'true' : 'false'}
         ref={(node?: HTMLInputElement | null) => ref(node)}
         onChange={onChange}
         onBlur={onBlur}

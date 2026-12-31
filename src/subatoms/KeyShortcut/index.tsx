@@ -1,56 +1,56 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
-import { useSharedStyle } from "../../_shared/hooks";
+import { useSharedStyle } from '../../_shared/hooks';
 
-import type { ComponentPropsWithRef } from "react";
+import type { ComponentPropsWithRef } from 'react';
 
-type OSMod = "ctrl" | "cmd" | ("mod" & {});
+type OSMod = 'ctrl' | 'cmd' | ('mod' & {});
 type Mods =
   | OSMod
-  | "alt"
-  | "shift"
+  | 'alt'
+  | 'shift'
   | `${OSMod} + shift`
-  | "alt + shift"
+  | 'alt + shift'
   | `${OSMod} + alt + shift`
   | `${OSMod} + alt`;
 
-type KeyShortcutProps = ComponentPropsWithRef<"kbd"> & {
+type KeyShortcutProps = ComponentPropsWithRef<'kbd'> & {
   modifier?:
-    | "mod"
-    | "alt"
-    | "shift"
-    | "mod + shift"
-    | "alt + shift"
-    | "mod + alt + shift"
-    | "mod + alt";
+    | 'mod'
+    | 'alt'
+    | 'shift'
+    | 'mod + shift'
+    | 'alt + shift'
+    | 'mod + alt + shift'
+    | 'mod + alt';
   symbol?:
-    | "a"
-    | "s"
-    | "k"
-    | "j"
-    | "z"
-    | "w"
-    | "x"
-    | "f"
-    | "c"
-    | "h"
-    | "d"
-    | "r"
-    | "t"
-    | "u"
-    | "o"
-    | "b"
-    | "q"
-    | "g";
+    | 'a'
+    | 's'
+    | 'k'
+    | 'j'
+    | 'z'
+    | 'w'
+    | 'x'
+    | 'f'
+    | 'c'
+    | 'h'
+    | 'd'
+    | 'r'
+    | 't'
+    | 'u'
+    | 'o'
+    | 'b'
+    | 'q'
+    | 'g';
 };
 
 function KeyShortcut({
   children,
-  modifier = "mod",
+  modifier = 'mod',
   symbol,
   ...props
 }: KeyShortcutProps) {
-  const STYLESHEET_ID = "react-busser-headless-ui_key-shortcut";
+  const STYLESHEET_ID = 'react-busser-headless-ui_key-shortcut';
   const BASE_CSS = `
     kbd[data-hotkeys="shortcut"] {
       position: relative;
@@ -81,8 +81,8 @@ function KeyShortcut({
   useEffect(() => {
     setModifier((prevModifier) => {
       return prevModifier.replace(
-        "mod",
-        window.navigator.platform.indexOf("Mac") === 0 ? "cmd" : "ctrl"
+        'mod',
+        window.navigator.platform.indexOf('Mac') === 0 ? 'cmd' : 'ctrl'
       ) as Mods;
     });
   }, []);
@@ -100,7 +100,7 @@ function KeyShortcut({
 }
 
 const DescText = ({
-  className = "",
+  className = '',
   text,
 }: {
   className?: string;

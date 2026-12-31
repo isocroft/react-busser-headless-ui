@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
-import { toast, useSonner } from "sonner";
+import React, { useEffect } from 'react';
+import { toast, useSonner } from 'sonner';
 
-import type { ToastT } from "sonner";
+import type { ToastT } from 'sonner';
 
 export const useToastManager = ({
   timeout = Infinity,
-  className = "",
+  className = '',
 }: {
   timeout?: number;
   className?: string;
@@ -26,7 +26,7 @@ export const useToastManager = ({
     showToast({
       cancel,
       title,
-      description = "",
+      description = '',
       icon,
       action,
       position,
@@ -39,18 +39,18 @@ export const useToastManager = ({
       action?: React.ReactNode;
       onClose?: (t: ToastT) => void;
       position?:
-        | "top-center"
-        | "top-left"
-        | "top-right"
-        | "bottom-center"
-        | "bottom-left"
-        | "bottom-right";
+        | 'top-center'
+        | 'top-left'
+        | 'top-right'
+        | 'bottom-center'
+        | 'bottom-left'
+        | 'bottom-right';
     }) {
       return toast(
         title,
         Object.assign(
           {
-            position: "bottom-right" as const,
+            position: 'bottom-right' as const,
           },
           {
             className,

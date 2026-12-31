@@ -1,8 +1,8 @@
 name: 🐛Bug Report
 description: File a bug report here
-title: "[BUG]: "
-labels: ["bug"]
-assignees: ["isocroft"]
+title: '[BUG]: '
+labels: ['bug']
+assignees: ['isocroft']
 body:
   - type: markdown
     attributes:

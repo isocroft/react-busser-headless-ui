@@ -14,15 +14,15 @@ module.exports = function (api) {
         loose: true,
         modules: isCommonJS ? 'commonjs' : false,
         targets: {
-          esmodules: isESM ? true : undefined
-        }
-      }
+          esmodules: isESM ? true : undefined,
+        },
+      },
     ],
     '@babel/preset-typescript',
-    '@babel/preset-react'
+    '@babel/preset-react',
   ];
 
   return {
-    presets
+    presets,
   };
 };

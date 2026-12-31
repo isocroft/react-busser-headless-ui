@@ -1,9 +1,9 @@
-import React, { FC, useEffect } from "react";
-import { useFormContext } from "react-hook-form";
+import React, { FC, useEffect } from 'react';
+import { useFormContext } from 'react-hook-form';
 
-import RadioBox from "../../subatoms/RadioBox";
+import RadioBox from '../../subatoms/RadioBox';
 
-import type { RadioBoxProps } from "../../subatoms/RadioBox";
+import type { RadioBoxProps } from '../../subatoms/RadioBox';
 
 const ContextRadioBox: FC<
   RadioBoxProps & {
@@ -17,14 +17,14 @@ const ContextRadioBox: FC<
     }>;
   }
 > = ({
-  name = "",
+  name = '',
   children,
-  className = "",
-  wrapperClassName = "",
+  className = '',
+  wrapperClassName = '',
   tabIndex = 0,
-  displayStyle = "transparent",
+  displayStyle = 'transparent',
   shouldUnregister = true,
-  labelClassName = "",
+  labelClassName = '',
   wrapperStyle,
   radioIconSize,
   requiredErrorMessage,
@@ -36,8 +36,7 @@ const ContextRadioBox: FC<
 }) => {
   const { register, getFieldState, formState } = useFormContext();
 
-  let { isDirty, invalid, error } = getFieldState(name, formState)
-  
+  let { isDirty, invalid, error } = getFieldState(name, formState);
 
   useEffect(() => {
     const fieldState = getFieldState(name, formState);
@@ -51,23 +50,20 @@ const ContextRadioBox: FC<
         ? requiredErrorMessage || `${name} is required`
         : undefined,
     disabled,
-    shouldUnregister
+    shouldUnregister,
   };
 
-  if (typeof props.onChange === "function") {
+  if (typeof props.onChange === 'function') {
     mergedRegisterOptions.onChange = props.onChange;
-    delete props["onChange"];
+    delete props['onChange'];
   }
 
-  if (typeof props.onBlur === "function") {
+  if (typeof props.onBlur === 'function') {
     mergedRegisterOptions.onBlur = props.onBlur;
-    delete props["onBlur"];
+    delete props['onBlur'];
   }
 
-  const { onChange, onBlur, ref } = register(
-    name,
-    mergedRegisterOptions
-  );
+  const { onChange, onBlur, ref } = register(name, mergedRegisterOptions);
 
   return (
     <>
@@ -77,7 +73,7 @@ const ContextRadioBox: FC<
         required={required}
         disabled={disabled}
         className={className}
-        aria-invalid={invalid ? "true" : "false"}
+        aria-invalid={invalid ? 'true' : 'false'}
         ref={(node?: HTMLInputElement | null) => ref(node)}
         onChange={onChange}
         onBlur={onBlur}
@@ -91,15 +87,14 @@ const ContextRadioBox: FC<
       >
         {children}
       </RadioBox>
-      {ErrorComponent
-        ? <ErrorComponent
-            isDirty={isDirty}
-            fieldName={name}
-            invalid={invalid}
-            errorMessage={error ? `${error.type}: ${error.message}` : null}
-          />
-        : null
-      }
+      {ErrorComponent ? (
+        <ErrorComponent
+          isDirty={isDirty}
+          fieldName={name}
+          invalid={invalid}
+          errorMessage={error ? `${error.type}: ${error.message}` : null}
+        />
+      ) : null}
     </>
   );
 };

@@ -1,26 +1,22 @@
 {
-  "include": [
-    "./src/**/*"
-  ],
-  "exclude": [
-    "**/*.test.ts"
-  ],
+  "include": ["./src/**/*", "./typings/index.d.ts"],
+  "exclude": ["./node_modules",
+    "./node_modules/**/*.d.ts", "./node_modules/@types/**/*.d.ts", "./dist", "**/*.test.ts"],
   "compilerOptions": {
     "moduleResolution": "node",
     "removeComments": false,
+    "skipLibCheck": true,
     "sourceMap": true,
-    "target": "ES5",  
-    "module": "ESNext",  
-    "declaration": true,  
-    "outDir": "./dist",  
+    "target": "ES5",
+    "module": "ESNext",
+    "declaration": true,
+    "outDir": "./dist",
     "strict": true,
     "noImplicitAny": true,
     "esModuleInterop": true,
-    "lib": [
-        "dom",
-        "es2015"
-    ],
+    "lib": ["dom", "es2015", "es2020"],
     "jsx": "react-jsx",
-    "typeRoots":["./typings/"]
+    "types": [],
+    "typeRoots": []
   }
 }

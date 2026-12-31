@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef, useCallback } from 'react';
 
-import { useFullscreen, useHotKeys } from "@mantine/hooks";
+import { useFullscreen, useHotkeys } from '@mantine/hooks';
 
-import type { ButtonProps } from "../../subatoms/Button";
+import type { ButtonProps } from '../../subatoms/Button';
 
 /**
  * isYouTubeUrl:
@@ -12,8 +12,8 @@ import type { ButtonProps } from "../../subatoms/Button";
  * @returns {Boolean}
  */
 const isYouTubeUrl = (url?: string | null) => {
-  if (!url || typeof url !== "string") {
-    throw new Error("isYouTubeUrl(...): argument `url` is not a string");
+  if (!url || typeof url !== 'string') {
+    throw new Error('isYouTubeUrl(...): argument `url` is not a string');
   }
   return url.includes('youtube.com') || url.includes('youtu.be');
 };
@@ -26,8 +26,8 @@ const isYouTubeUrl = (url?: string | null) => {
  * @returns {Boolean}
  */
 const isVimeoUrl = (url?: string | null) => {
-  if (!url || typeof url !== "string") {
-    throw new Error("iisVimeoUrl(...): argument `url` is not a string");
+  if (!url || typeof url !== 'string') {
+    throw new Error('iisVimeoUrl(...): argument `url` is not a string');
   }
   return url.includes('vimeo.com') || url.includes('player.vimeo.com');
 };
@@ -43,8 +43,10 @@ const isVimeoUrl = (url?: string | null) => {
  *
  */
 const getEmbedUrl = (url: string | null, autoPlay = false): string => {
-  if (!url || typeof url !== "string" || typeof autoPlay !== "boolean") {
-    throw new Error("getEmbedUrl(...): argument `url` or `autoPlay` is not valid");
+  if (!url || typeof url !== 'string' || typeof autoPlay !== 'boolean') {
+    throw new Error(
+      'getEmbedUrl(...): argument `url` or `autoPlay` is not valid'
+    );
   }
 
   try {
@@ -79,17 +81,17 @@ const getEmbedUrl = (url: string | null, autoPlay = false): string => {
 
 const FullScreenMediaBox = ({
   children,
-  type = "image",
+  type = 'image',
   width = 300,
   height = 100,
   autoPlay = false,
-  alt = "fullscreen media element",
+  alt = 'fullscreen media element',
   src,
   className,
-  wrapperClassName = "",
+  wrapperClassName = '',
   ...props
-}: React.ComponentPropsWithRef<"section"> & {
-  type?: "image" | "video";
+}: React.ComponentPropsWithRef<'section'> & {
+  type?: 'image' | 'video';
   src: string;
   width?: number;
   height?: number;
@@ -98,18 +100,29 @@ const FullScreenMediaBox = ({
   wrapperClassName?: string;
 }) => {
   const btnElemRef = useRef<HTMLButtonElement | null>(null);
-  const { ref: mediaElemRef, toggle, fullscreen } = useFullScreen();
-  const onToggle = useCallback((event: React.MouseEvent<HTMLButtonElement> & { target: HTMLButtonElement }) => {
-    toggle();
-  }, [fullscreen.toString(), toggle]);
+  const { ref: mediaElemRef, toggle, fullscreen } = useFullscreen();
+  const onToggle = useCallback(
+    (
+      event: React.MouseEvent<HTMLButtonElement> & { target: HTMLButtonElement }
+    ) => {
+      toggle();
+    },
+    [fullscreen.toString(), toggle]
+  );
 
-  useHotKeys([
-    ['mod+Enter', () => {
-      if (btnElemRef.current) {
-        btnElemRef.current.click();
-      }
-    }]
-  ], []);
+  useHotkeys(
+    [
+      [
+        'mod+Enter',
+        () => {
+          if (btnElemRef.current) {
+            btnElemRef.current.click();
+          }
+        },
+      ],
+    ],
+    []
+  );
 
   useEffect(() => {
     const onMediaFullscreen = () => {
@@ -120,14 +133,18 @@ const FullScreenMediaBox = ({
 
     if (btnElemRef.current) {
       /* @ts-ignore */
-      btnElemRef.current.parentNode!.addEventListener("mediafullscreen", onMediaFullscreen, false);
+      btnElemRef.current.parentNode!.addEventListener(
+        'mediafullscreen',
+        onMediaFullscreen,
+        false
+      );
     }
 
     return () => {
       if (btnElemRef.current) {
         /* @ts-ignore */
         btnElemRef.current.parentNode!.removeEventListener(
-          "mediafullscreen",
+          'mediafullscreen',
           onMediaFullscreen,
           false
         );
@@ -136,33 +153,32 @@ const FullScreenMediaBox = ({
   }, []);
 
   useEffect(() => {
-    const styleSheetsOnly = [].slice.call<StyleSheetList, [], StyleSheet[]>(
-      window.document.styleSheets
-    ).filter(
-      (sheet) => {
+    const styleSheetsOnly = [].slice
+      .call<StyleSheetList, [], StyleSheet[]>(window.document.styleSheets)
+      .filter((sheet) => {
         if (sheet.ownerNode) {
-          return sheet.ownerNode.nodeName === "STYLE";
+          return sheet.ownerNode.nodeName === 'STYLE';
         }
         return false;
-    }).map(
-      (sheet) => {
-        if (sheet.ownerNode
-          && sheet.ownerNode instanceof Element) {
+      })
+      .map((sheet) => {
+        if (sheet.ownerNode && sheet.ownerNode instanceof Element) {
           return sheet.ownerNode.id;
         }
-        return "";
-    }).filter(
-      (id) => id !== ""
-    );
+        return '';
+      })
+      .filter((id) => id !== '');
 
-    if (styleSheetsOnly.length > 0
+    if (
+      styleSheetsOnly.length > 0 &&
       /* @ts-ignore */
-      && styleSheetsOnly.includes("react-busser-headless-ui_fullscreen-media")) {
+      styleSheetsOnly.includes('react-busser-headless-ui_fullscreen-media')
+    ) {
       return;
     }
-    
+
     const fullscreenMediaStyle = window.document.createElement('style');
-    fullscreenMediaStyle.id = "react-busser-headless-ui_fullscreen-media";
+    fullscreenMediaStyle.id = 'react-busser-headless-ui_fullscreen-media';
 
     fullscreenMediaStyle.innerHTML = `
       button.fullscreen-action-trigger {
@@ -179,7 +195,7 @@ const FullScreenMediaBox = ({
 
     return () => {
       window.document.head.removeChild(fullscreenMediaStyle);
-    }
+    };
   }, []);
 
   const getMediaContent = () => {
@@ -191,8 +207,8 @@ const FullScreenMediaBox = ({
           ref={mediaElemRef}
           title="embed video"
           src={getEmbedUrl(src, autoPlay)}
-          allow={`accelerometer${autoPlay ? " autoplay" : ""}; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share`}
-          referrerPolicy={"strict-origin-when-cross-origin"}
+          allow={`accelerometer${autoPlay ? ' autoplay' : ''}; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share`}
+          referrerPolicy={'strict-origin-when-cross-origin'}
           allowFullScreen
         />
       );
@@ -204,7 +220,7 @@ const FullScreenMediaBox = ({
         ref={mediaElemRef}
         width={width}
         height={height}
-        data-fullscreen-mode={fullscreen ? "true" : "false"}
+        data-fullscreen-mode={fullscreen ? 'true' : 'false'}
         className={className}
         autoPlay={autoPlay ? true : undefined}
       ></video>
@@ -217,24 +233,24 @@ const FullScreenMediaBox = ({
         ref={btnElemRef}
         onClick={onToggle}
         tabIndex={-1}
-        data-fullscreen-mode-active={fullscreen ? "true" : "false"}
-        className="fullscreen-action-trigger">
+        data-fullscreen-mode-active={fullscreen ? 'true' : 'false'}
+        className="fullscreen-action-trigger"
+      >
         x
       </button>
-      {type === "image"
-        ?
-          <img 
-            src={src}
-            ref={mediaElemRef}
-            width={width}
-            height={height}
-            data-fullscreen-mode={fullscreen ? "true" : "false"}
-            className={className}
-            alt={alt}
-          />
-        :
-          getMediaContent()
-      }
+      {type === 'image' ? (
+        <img
+          src={src}
+          ref={mediaElemRef}
+          width={width}
+          height={height}
+          data-fullscreen-mode={fullscreen ? 'true' : 'false'}
+          className={className}
+          alt={alt}
+        />
+      ) : (
+        getMediaContent()
+      )}
       {children}
     </section>
   );
